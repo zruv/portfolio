@@ -1,0 +1,836 @@
+---
+import { LAYER_SVG, XRAY_DATA, type XrayProject } from "../data/xray";
+
+interface Props {
+  project: XrayProject;
+}
+
+const { project } = Astro.props;
+const xray = XRAY_DATA[project];
+const panelId = `xray-panel-${project}`;
+const layers = xray.layers || [];
+---
+
+<div class="xray-panel" id={panelId} data-xray-project={project} data-xray-mode="inline" data-exploded="false">
+  <div class="xray-panel-bar label">
+    <span class="xray-code">{xray.code}</span>
+    <span class="xray-subtitle">{xray.subtitle}</span>
+  </div>
+
+  <div class="xray-body">
+    <!-- LEFT: Overview & Technical Specs -->
+    <div class="xray-col xray-col-left">
+      <div class="xray-col-head label">
+        <span>OVERVIEW / SPECS</span>
+        <span class="xray-col-index">01</span>
+      </div>
+      <div class="xray-specs">
+        {xray.specs.map((spec) => (
+          <div class="xray-spec-row">
+            <span class="xray-spec-key label">{spec.label}</span>
+            <span class="xray-spec-val label">{spec.value}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+
+    <!-- CENTER: Interactive Engineering Diagram -->
+    <div class="xray-col xray-col-center">
+      <div class="xray-col-head label">
+        <span>ENGINEERING DIAGRAM</span>
+        <span class="xray-col-index">02</span>
+      </div>
+
+      <div class="xray-controls label" role="group" aria-label={`${xray.title} diagram controls`}>
+        <span class="xray-control-label">CONTROLS</span>
+        {layers.length > 0 && (
+          <button
+            class="xray-ctrl xray-explode-btn"
+            type="button"
+            data-xray-explode
+            aria-pressed="false"
+            aria-label="Toggle exploded 4-layer PCB view"
+          >[ EXPLODE VIEW ]</button>
+        )}
+        {layers.map((layer, i) => (
+          <button
+            class="xray-ctrl"
+            type="button"
+            data-xray-layer-toggle={layer.id}
+            aria-pressed="true"
+            aria-label={`Toggle visibility of layer ${layer.id}: ${layer.name}`}
+          >[ {layer.id}: {layer.short} ]</button>
+        ))}
+      </div>
+
+      <div class="xray-subtabs" role="tablist" aria-label={`${xray.title} subsystem views`}>
+        {xray.subsystems.map((sub, i) => (
+          <button
+            class="xray-tab label"
+            type="button"
+            role="tab"
+            id={`${panelId}-tab-${sub.id}`}
+            aria-controls={`${panelId}-pane-${sub.id}`}
+            aria-selected={i === 0 ? "true" : "false"}
+            tabindex={i === 0 ? 0 : -1}
+            data-xray-tab={sub.id}
+          >[ {sub.label} ]</button>
+        ))}
+      </div>
+
+      {xray.subsystems.map((sub, i) => (
+        <div
+          class="xray-tabpanel"
+          role="tabpanel"
+          id={`${panelId}-pane-${sub.id}`}
+          aria-labelledby={`${panelId}-tab-${sub.id}`}
+          data-xray-tabpanel={sub.id}
+          hidden={i !== 0}
+        >
+          {sub.id === "stack" && layers.length > 0 ? (
+            <div class="xray-cad-stage" aria-label="4-layer AEROSENSE PCB stackup">
+              <div class="xray-stack">
+                {layers.map((layer, idx) => (
+                  <div
+                    class="xray-plane"
+                    style={`--i: ${idx};`}
+                    data-xray-plane={layer.id}
+                    data-xray-layer-select={layer.id}
+                    role="button"
+                    tabindex="0"
+                    aria-label={`Layer ${layer.id} ${layer.short}: ${layer.name} — show engineering rationale`}
+                  >
+                    <Fragment set:html={LAYER_SVG[layer.id]} />
+                    <div class="xray-flat-row label" data-xray-flat={layer.id}>
+                      <span class="xray-callout-code">{layer.id}: {layer.short}</span>
+                      <span>{layer.callout}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+              <div class="xray-callouts label" aria-label="Layer callout ticks">
+                {layers.map((layer) => (
+                  <button
+                    class="xray-callout"
+                    type="button"
+                    data-xray-callout={layer.id}
+                    data-xray-layer-select={layer.id}
+                    aria-pressed="false"
+                    aria-label={`Layer ${layer.id}: ${layer.callout}`}
+                  >
+                    <span class="xray-callout-code">{layer.id}</span>
+                    <span class="xray-callout-text">{layer.callout}</span>
+                  </button>
+                ))}
+              </div>
+            </div>
+          ) : (
+            <div class="xray-diagram" role="group" aria-label={`${sub.label} block diagram`}>
+              {sub.blocks.map((block, idx) => (
+                <Fragment>
+                  <button
+                    class="xray-node label"
+                    type="button"
+                    data-xray-block={block.id}
+                    aria-pressed="false"
+                    aria-label={`${block.label} — show engineering rationale`}
+                  >
+                    <span class="xray-node-tag">{block.tag}</span>
+                    <span>{block.label}</span>
+                  </button>
+                  {idx < sub.blocks.length - 1 && (
+                    <span
+                      class="xray-arrow"
+                      data-from={block.id}
+                      data-to={sub.blocks[idx + 1].id}
+                      aria-hidden="true"
+                    >{block.link || "→"}</span>
+                  )}
+                </Fragment>
+              ))}
+            </div>
+          )}
+        </div>
+      ))}
+    </div>
+
+    <!-- RIGHT: Engineering Decisions -->
+    <div class="xray-col xray-col-right">
+      <div class="xray-col-head label">
+        <span>ENGINEERING DECISIONS</span>
+        <span class="xray-col-index">03</span>
+      </div>
+      <div class="xray-rationale" aria-live="polite">
+        <p class="xray-rationale-code label" data-xray-rationale-code>{xray.defaultRationale.code}</p>
+        <p class="xray-rationale-title" data-xray-rationale-title>{xray.defaultRationale.title}</p>
+        <p class="xray-rationale-body" data-xray-rationale-body>{xray.defaultRationale.body}</p>
+        <p class="xray-rationale-constraint label" data-xray-rationale-constraint>{xray.defaultRationale.constraint}</p>
+      </div>
+      <div class="xray-decisions">
+        {xray.decisions.map((decision) => (
+          <article class="xray-decision">
+            <p class="xray-decision-tag label">WHY THIS CHOICE? / {decision.tag}</p>
+            <p class="xray-decision-title label">{decision.title}</p>
+            <p class="xray-decision-body">{decision.body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </div>
+
+  <!-- BOTTOM: Development Timeline -->
+  <div class="xray-timeline" aria-label={`${xray.title} development timeline`}>
+    {xray.timeline.map((step) => (
+      <div class="xray-milestone label">
+        <span class="xray-milestone-num">{step.num}</span>
+        <span class="xray-milestone-label">{step.label}</span>
+        <span class="xray-milestone-note">{step.note}</span>
+      </div>
+    ))}
+  </div>
+</div>
+
+<style>
+  .xray-panel {
+    background: var(--bg);
+    color: var(--fg);
+    border: 1px solid var(--border);
+    min-width: 0;
+    overflow-x: clip;
+    font-family: var(--font-mono);
+  }
+
+  .xray-panel [hidden] {
+    display: none !important;
+  }
+
+  .xray-panel :where(button, [tabindex]):focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  :global(html[data-contrast="high"]) .xray-panel {
+    border-width: 2px;
+  }
+
+  /* data-intent="embedded" priority accent border for embedded X-Rays */
+  :global(html[data-intent="embedded"]) .xray-panel[data-xray-project="aerosense"],
+  :global(html[data-intent="embedded"]) .xray-panel[data-xray-project="ascend"],
+  :global(html[data-intent="embedded"]) .xray-panel[data-xray-project="lidar"] {
+    border: 2px solid var(--accent);
+  }
+
+  .xray-panel-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+    padding: 10px 16px;
+    border-bottom: var(--grid-line);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+
+  .xray-code {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .xray-subtitle {
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .xray-body {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.5fr) minmax(0, 1fr);
+  }
+
+  .xray-col {
+    min-width: 0;
+    border-right: var(--grid-line);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .xray-col:last-child {
+    border-right: 0;
+  }
+
+  .xray-col-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 10px;
+    padding: 10px 14px;
+    border-bottom: var(--grid-line);
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .xray-col-index {
+    color: var(--muted);
+    font-weight: 400;
+  }
+
+  /* LEFT: specs table */
+  .xray-specs {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .xray-spec-row {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    border-bottom: var(--grid-line);
+    min-width: 0;
+  }
+
+  .xray-spec-row:last-child {
+    border-bottom: 0;
+  }
+
+  .xray-spec-key,
+  .xray-spec-val {
+    padding: 10px 12px;
+    font-size: 0.6rem;
+    line-height: 1.55;
+    letter-spacing: 0.04em;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .xray-spec-key {
+    border-right: var(--grid-line);
+    color: var(--muted);
+  }
+
+  .xray-spec-val {
+    color: var(--fg);
+  }
+
+  /* CENTER: controls + interactive diagram */
+  .xray-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border-bottom: var(--grid-line);
+    font-size: 0.6rem;
+  }
+
+  .xray-control-label {
+    color: var(--muted);
+    font-size: 0.58rem;
+    letter-spacing: 0.08em;
+    margin-right: auto;
+  }
+
+  .xray-ctrl {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.58rem;
+    letter-spacing: 0.04em;
+    color: var(--fg);
+    background: var(--bg);
+    transition: none;
+    white-space: nowrap;
+  }
+
+  .xray-ctrl:hover,
+  .xray-ctrl[aria-pressed="true"],
+  .xray-ctrl[aria-selected="true"] {
+    background: var(--inv-bg);
+    color: var(--accent);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .xray-ctrl.is-off {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .xray-explode-btn {
+    color: var(--accent);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .xray-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: var(--grid-line);
+  }
+
+  .xray-tab {
+    flex: 1 1 auto;
+    padding: 10px 12px;
+    border-right: var(--grid-line);
+    font-family: var(--font-mono);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-align: center;
+    transition: none;
+  }
+
+  .xray-tab:last-child {
+    border-right: 0;
+  }
+
+  .xray-tab:hover,
+  .xray-tab[aria-selected="true"] {
+    background: var(--inv-bg);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* Isometric 4-layer PCB CAD stage */
+  .xray-cad-stage {
+    position: relative;
+    min-height: 360px;
+    perspective: 1200px;
+    overflow-x: clip;
+    background: var(--bg);
+  }
+
+  .xray-stack {
+    position: absolute;
+    inset: 0;
+    transform-style: preserve-3d;
+    transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+
+  .xray-panel[data-exploded="true"] .xray-stack {
+    transform: rotateX(52deg) rotateZ(-32deg) translateZ(-20px);
+  }
+
+  .xray-plane {
+    --y: calc(var(--i) * 20px - 30px);
+    --z: 0px;
+    position: absolute;
+    left: 50%;
+    top: 48%;
+    width: min(280px, 74%);
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    transform: translate3d(-50%, calc(-50% + var(--y)), var(--z));
+    transition: transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1), border-color 120ms linear;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .xray-panel[data-exploded="true"] .xray-plane {
+    --y: 0px;
+    --z: calc((3 - var(--i)) * 64px);
+  }
+
+  .xray-plane:hover,
+  .xray-plane.is-active {
+    border: 2px solid var(--accent);
+  }
+
+  .xray-plane svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+
+  .xray-flat-row {
+    display: none;
+  }
+
+  .xray-callouts {
+    position: absolute;
+    right: 10px;
+    top: 10px;
+    bottom: 10px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 6px;
+    pointer-events: auto;
+    opacity: 0;
+    transition: opacity 180ms linear;
+    max-width: 42%;
+  }
+
+  .xray-panel[data-exploded="true"] .xray-callouts {
+    opacity: 1;
+  }
+
+  .xray-callout {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 4px 6px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    font-size: 0.54rem;
+    line-height: 1.4;
+    color: var(--fg);
+    text-align: left;
+    cursor: pointer;
+    min-width: 0;
+  }
+
+  .xray-callout::before {
+    content: "—";
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .xray-callout.is-active,
+  .xray-callout:hover {
+    border-color: var(--accent);
+  }
+
+  .xray-callout-code {
+    color: var(--accent);
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .xray-callout-text {
+    overflow-wrap: anywhere;
+  }
+
+  /* Interactive block diagrams */
+  .xray-diagram {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0;
+    padding: 16px 14px;
+    min-height: 360px;
+  }
+
+  .xray-node {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 8px;
+    width: 100%;
+    max-width: 100%;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.04em;
+    text-align: left;
+    min-width: 0;
+    overflow-wrap: anywhere;
+    transition: none;
+  }
+
+  .xray-node:hover,
+  .xray-node.is-active {
+    border: 2px solid var(--accent);
+    background: var(--inv-bg);
+    color: var(--inv-fg);
+  }
+
+  .xray-node-tag {
+    color: var(--accent);
+    font-size: 0.56rem;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+
+  .xray-arrow {
+    display: block;
+    padding: 4px 14px;
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.2;
+  }
+
+  .xray-arrow.is-linked {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  /* RIGHT: live engineering rationale + decisions */
+  .xray-rationale {
+    padding: 14px;
+    border-bottom: var(--grid-line);
+    border-left: 2px solid var(--accent);
+  }
+
+  .xray-rationale-code {
+    margin: 0 0 6px;
+    font-size: 0.58rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  .xray-rationale-title {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 1rem;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .xray-rationale-body {
+    margin: 0 0 10px;
+    font-size: 0.62rem;
+    line-height: 1.75;
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+
+  .xray-rationale-constraint {
+    margin: 0;
+    font-size: 0.56rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+    overflow-wrap: anywhere;
+  }
+
+  .xray-decisions {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .xray-decision {
+    padding: 12px 14px;
+    border-bottom: var(--grid-line);
+    min-width: 0;
+  }
+
+  .xray-decision:last-child {
+    border-bottom: 0;
+  }
+
+  .xray-decision-tag {
+    margin: 0 0 4px;
+    font-size: 0.56rem;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+
+  .xray-decision-title {
+    margin: 0 0 6px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+  }
+
+  .xray-decision-body {
+    margin: 0;
+    font-size: 0.6rem;
+    line-height: 1.65;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  /* BOTTOM: stepped 01 ARCH -> 02 SCHEMATIC -> 03 LAYOUT -> 04 VERIFY */
+  .xray-timeline {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-top: var(--grid-line);
+  }
+
+  .xray-milestone {
+    position: relative;
+    padding: 12px 14px;
+    border-right: var(--grid-line);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .xray-milestone:last-child {
+    border-right: 0;
+  }
+
+  .xray-milestone::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    height: 2px;
+    background: var(--border);
+  }
+
+  .xray-milestone:nth-child(1)::before { width: 25%; }
+  .xray-milestone:nth-child(2)::before { width: 50%; }
+  .xray-milestone:nth-child(3)::before { width: 75%; }
+  .xray-milestone:nth-child(4)::before { width: 100%; background: var(--accent); }
+
+  .xray-milestone-num {
+    font-size: 0.58rem;
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .xray-milestone-label {
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    overflow-wrap: anywhere;
+  }
+
+  .xray-milestone-note {
+    font-size: 0.54rem;
+    line-height: 1.5;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  /* Instant flat schematic when FX OFF, reading mode, or no JS */
+  :global(html[data-motion="off"]) .xray-cad-stage,
+  :global(html[data-reading="on"]) .xray-cad-stage,
+  :global(html:not(.js-motion)) .xray-cad-stage {
+    min-height: 0;
+    perspective: none;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+  }
+
+  :global(html[data-motion="off"]) .xray-stack,
+  :global(html[data-reading="on"]) .xray-stack,
+  :global(html:not(.js-motion)) .xray-stack {
+    position: static;
+    display: flex;
+    flex-direction: column;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  :global(html[data-motion="off"]) .xray-plane,
+  :global(html[data-reading="on"]) .xray-plane,
+  :global(html:not(.js-motion)) .xray-plane {
+    position: static;
+    width: 100%;
+    transform: none !important;
+    transition: none !important;
+    border: 0;
+    border-bottom: var(--grid-line);
+  }
+
+  :global(html[data-motion="off"]) .xray-plane:last-child,
+  :global(html[data-reading="on"]) .xray-plane:last-child,
+  :global(html:not(.js-motion)) .xray-plane:last-child {
+    border-bottom: 0;
+  }
+
+  :global(html[data-motion="off"]) .xray-plane svg,
+  :global(html[data-reading="on"]) .xray-plane svg,
+  :global(html:not(.js-motion)) .xray-plane svg {
+    width: min(280px, 100%);
+    margin: 0 auto;
+  }
+
+  :global(html[data-motion="off"]) .xray-flat-row,
+  :global(html[data-reading="on"]) .xray-flat-row,
+  :global(html:not(.js-motion)) .xray-flat-row {
+    display: flex !important;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 6px 10px;
+    padding: 8px 12px;
+    border-top: var(--grid-line);
+    background: var(--bg);
+    font-size: 0.58rem;
+    line-height: 1.5;
+  }
+
+  :global(html[data-motion="off"]) .xray-callouts,
+  :global(html[data-reading="on"]) .xray-callouts,
+  :global(html:not(.js-motion)) .xray-callouts,
+  :global(html[data-motion="off"]) [data-xray-explode],
+  :global(html[data-reading="on"]) [data-xray-explode],
+  :global(html:not(.js-motion)) [data-xray-explode] {
+    display: none !important;
+  }
+
+  :global(html[data-contrast="high"]) .xray-ctrl,
+  :global(html[data-contrast="high"]) .xray-tab,
+  :global(html[data-contrast="high"]) .xray-node,
+  :global(html[data-contrast="high"]) .xray-callout {
+    border-width: 2px;
+  }
+
+  @media (max-width: 1080px) {
+    .xray-body {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .xray-col-center {
+      grid-column: 1 / -1;
+      order: -1;
+      border-right: 0;
+      border-bottom: var(--grid-line);
+    }
+  }
+
+  @media (max-width: 767px) {
+    .xray-body {
+      grid-template-columns: 1fr;
+    }
+    .xray-col-center {
+      order: 0;
+      grid-column: auto;
+      border-bottom: var(--grid-line);
+    }
+    .xray-col {
+      border-right: 0;
+      border-bottom: var(--grid-line);
+    }
+    .xray-col:last-child {
+      border-bottom: 0;
+    }
+    .xray-panel-bar {
+      padding: 10px 12px;
+    }
+    .xray-controls,
+    .xray-col-head {
+      padding: 10px 12px;
+    }
+    .xray-tab {
+      padding: 10px 8px;
+      font-size: 0.56rem;
+    }
+    .xray-cad-stage {
+      min-height: 280px;
+    }
+    .xray-diagram {
+      min-height: 0;
+      padding: 12px;
+    }
+    .xray-plane {
+      width: min(230px, 68%);
+    }
+    .xray-callouts {
+      max-width: 38%;
+    }
+    .xray-spec-key,
+    .xray-spec-val {
+      padding: 8px 10px;
+    }
+    .xray-milestone {
+      padding: 10px 8px;
+    }
+    .xray-milestone-label {
+      font-size: 0.56rem;
+    }
+    .xray-milestone-note {
+      display: none;
+    }
+  }
+</style>

@@ -1,0 +1,441 @@
+---
+const links = [
+  { label: "EMAIL", href: "mailto:dhruvpratap.dev@gmail.com", external: false, download: false },
+  { label: "GITHUB / zruv", href: "https://github.com/zruv", external: true, download: false },
+  { label: "LINKEDIN", href: "https://www.linkedin.com/in/dhruv-pratap-singh-a1b2c3/", external: true, download: false },
+  { label: "RESUME.PDF", href: "/resume.pdf", external: false, download: true },
+];
+
+// Square-wave path: 40px per half-period, 48 half-periods = 1920px per group
+const wavePath =
+  "M0 18 " +
+  Array.from({ length: 48 }, (_, i) => `H${(i + 1) * 40} V${i % 2 === 0 ? 6 : 18}`).join(" ");
+
+const footerTicker = [
+  "SILICON TO PIXEL",
+  "HARDWARE · EMBEDDED · RF · INTERFACE DESIGN",
+  "BUILT WITH ZERO BLOAT",
+];
+---
+
+<footer
+  class="footer"
+  id="contact"
+  aria-labelledby="contact-heading"
+  data-scroll-section
+  data-slide="right"
+  data-curtain
+>
+  <div class="footer-wave" aria-hidden="true">
+    <svg class="footer-wave-track" data-marquee viewBox="0 0 3840 24" preserveAspectRatio="none">
+      <path d={wavePath} stroke="currentColor" stroke-width="1" fill="none" />
+      <g transform="translate(1920 0)">
+        <path d={wavePath} stroke="currentColor" stroke-width="1" fill="none" />
+      </g>
+    </svg>
+  </div>
+
+  <div class="contact-hero">
+    <div class="contact-meta label">
+      <span class="contact-index">11 / CONTACT</span>
+      <span class="contact-status"><span class="contact-status-dot" aria-hidden="true"></span>OPEN FOR OPPORTUNITIES</span>
+    </div>
+
+    <div class="contact-main">
+      <span class="wire-label" data-wire-label aria-hidden="true">CONTACT</span>
+      <h2 class="contact-heading" id="contact-heading">
+        <span class="contact-heading-line">LET'S BUILD</span>
+        <span class="contact-heading-line">SOMETHING <span class="contact-heading-accent">SOLID.</span></span>
+      </h2>
+      <p class="contact-subtext label">Open to core electronics, embedded systems, RF/radar, and hardware-adjacent roles or collaborations.</p>
+    </div>
+  </div>
+
+  <div class="kinetic-strip" aria-hidden="true">
+    <div class="kinetic-text">SILICON // FIRMWARE // INTERFACE //</div>
+  </div>
+
+  <div class="contact-links" aria-label="Contact links">
+    {links.map((link) => (
+      <a
+        class="contact-link"
+        href={link.href}
+        target={link.external ? "_blank" : undefined}
+        rel={link.external ? "noopener noreferrer" : undefined}
+        download={link.download ? "" : undefined}
+      >
+        <span class="contact-link-label">[ {link.label} ↗ ]</span>
+        <span class="contact-link-arrow" aria-hidden="true">↗</span>
+      </a>
+    ))}
+  </div>
+
+  <div class="footer-ticker" aria-label="Footer capabilities ticker">
+    <div class="footer-ticker-label label" aria-hidden="true">
+      <span class="footer-ticker-dot">■</span>
+      <span>ZRUV.DEV</span>
+    </div>
+    <div class="footer-ticker-viewport">
+      <div class="footer-ticker-track" data-marquee>
+        <ul class="footer-ticker-group">
+          {footerTicker.map((item) => (
+            <li class="footer-ticker-item">
+              <span>{item}</span>
+              <span class="footer-ticker-sep" aria-hidden="true">//</span>
+            </li>
+          ))}
+        </ul>
+        <ul class="footer-ticker-group" aria-hidden="true">
+          {footerTicker.map((item) => (
+            <li class="footer-ticker-item">
+              <span>{item}</span>
+              <span class="footer-ticker-sep" aria-hidden="true">//</span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="footer-bar">
+    <p class="footer-left label">
+      © 2026 DHRUV PRATAP SINGH — NEW DELHI, INDIA
+      <span class="footer-coords">[ 28.6139° N, 77.2090° E ]</span>
+    </p>
+    <p class="footer-right label">
+      <span class="footer-right-item">ECE '27</span>
+      <span class="footer-sep" aria-hidden="true">//</span>
+      <span class="footer-right-item footer-credit">DESIGNED &amp; ENGINEERED BY DHRUV PRATAP SINGH // BUILT WITH ZERO BLOAT</span>
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-bottom: 0;
+    background: var(--bg);
+  }
+
+  .footer-wave {
+    height: 24px;
+    overflow: hidden;
+    border-bottom: var(--grid-line);
+    color: var(--accent);
+  }
+
+  .footer-wave-track {
+    display: block;
+    width: 3840px;
+    max-width: none;
+    height: 24px;
+    will-change: transform;
+  }
+
+  .contact-hero {
+    border-bottom: var(--grid-line);
+  }
+
+  .contact-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 18px 24px;
+    border-bottom: var(--grid-line);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .contact-index {
+    color: var(--accent);
+  }
+
+  .contact-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+  }
+
+  .contact-status-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--status);
+    flex-shrink: 0;
+  }
+
+  .contact-main {
+    position: relative;
+    overflow-x: clip;
+    padding: 44px 24px 36px;
+  }
+
+  .contact-heading,
+  .contact-subtext {
+    position: relative;
+    z-index: 2;
+  }
+
+  .contact-heading {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(2.2rem, 8vw, 7.2rem);
+    line-height: 0.9;
+    letter-spacing: -0.04em;
+    font-weight: 700;
+    text-transform: uppercase;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+
+  .contact-heading-line {
+    display: block;
+  }
+
+  .contact-heading-accent {
+    color: var(--accent);
+  }
+
+  .contact-subtext {
+    margin: 28px 0 0;
+    font-size: 0.74rem;
+    line-height: 1.8;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    max-width: 72ch;
+  }
+
+  .kinetic-strip {
+    overflow-x: clip;
+    border-bottom: var(--grid-line);
+    padding: 10px 0;
+  }
+
+  .kinetic-text {
+    font-family: var(--font-display);
+    font-size: clamp(2.8rem, 9vw, 8.5rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: transparent;
+    -webkit-text-stroke: 1px var(--border);
+    width: max-content;
+    transform: translate3d(
+      calc((0.5 - var(--scroll-p, 0)) * 360px),
+      0,
+      0
+    );
+  }
+
+  .contact-links {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: var(--grid-line);
+  }
+
+  .contact-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    min-height: 88px;
+    padding: 24px;
+    border-right: var(--grid-line);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    transition: background-color 120ms linear, color 120ms linear;
+  }
+
+  .contact-link:last-child {
+    border-right: 0;
+  }
+
+  .contact-link:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .contact-link-label {
+    min-width: 0;
+  }
+
+  .contact-link-arrow {
+    color: var(--accent);
+    font-size: 1rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+
+  .footer-ticker {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: stretch;
+    border-bottom: var(--grid-line);
+    min-height: 72px;
+    overflow: hidden;
+  }
+
+  .footer-ticker-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 20px;
+    border-right: var(--grid-line);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+
+  .footer-ticker-dot {
+    color: var(--accent);
+    font-size: 0.6rem;
+  }
+
+  .footer-ticker-viewport {
+    display: flex;
+    align-items: center;
+    overflow: hidden;
+    min-width: 0;
+  }
+
+  .footer-ticker-track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    min-width: 100%;
+    will-change: transform;
+  }
+
+  .footer-ticker-group {
+    display: flex;
+    align-items: center;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 24px;
+    flex-shrink: 0;
+    min-width: max-content;
+  }
+
+  .footer-ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    padding-right: 18px;
+    white-space: nowrap;
+    font-family: var(--font-display);
+    font-size: clamp(1.1rem, 2.2vw, 1.9rem);
+    font-weight: 700;
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+
+  .footer-ticker-sep {
+    color: var(--accent);
+  }
+
+  .footer-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 24px;
+    padding: 18px 24px;
+  }
+
+  .footer-left,
+  .footer-right {
+    margin: 0;
+    font-size: 0.66rem;
+    line-height: 1.8;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+  }
+
+  .footer-right {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 10px 14px;
+    text-align: right;
+  }
+
+  .footer-coords {
+    display: block;
+    margin-top: 4px;
+    color: var(--accent);
+  }
+
+  .footer-sep {
+    color: var(--accent);
+  }
+
+  .footer-credit {
+    color: var(--fg);
+  }
+
+  @media (max-width: 1100px) {
+    .contact-links {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .contact-link:nth-child(2) {
+      border-right: 0;
+    }
+    .contact-link:nth-child(1),
+    .contact-link:nth-child(2) {
+      border-bottom: var(--grid-line);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .contact-meta {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 16px;
+    }
+    .contact-main {
+      padding: 32px 16px 28px;
+    }
+    .contact-links {
+      grid-template-columns: 1fr;
+    }
+    .contact-link {
+      border-right: 0;
+      border-bottom: var(--grid-line);
+      min-height: 72px;
+      padding: 20px 16px;
+    }
+    .contact-link:last-child {
+      border-bottom: 0;
+    }
+    .footer-ticker {
+      grid-template-columns: 1fr;
+      min-height: auto;
+    }
+    .footer-ticker-label {
+      border-right: 0;
+      border-bottom: var(--grid-line);
+      padding: 10px 16px;
+    }
+    .footer-ticker-viewport {
+      min-height: 58px;
+    }
+    .footer-ticker-group {
+      padding-left: 16px;
+    }
+    .footer-bar {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 16px;
+    }
+    .footer-right {
+      justify-content: flex-start;
+      text-align: left;
+    }
+  }
+</style>

@@ -1,0 +1,881 @@
+---
+const wiringOptions = [
+  { id: "straight", label: "TX→TX / RX→RX (Straight)" },
+  { id: "crossover", label: "TX→RX / RX→TX (Crossover)" },
+];
+const baudOptions = ["9600", "57600", "115200", "230400"];
+const frameOptions = ["8N1", "8E1", "7O2"];
+const gndOptions = [
+  { id: "floating", label: "FLOATING" },
+  { id: "connected", label: "CONNECTED" },
+];
+
+const uartFaults = [
+  { id: "wiring", label: "UART TX/RX CROSSOVER", detail: "Straight wiring ties TX to TX; swap RX/TX between MCU and sensor." },
+  { id: "baud", label: "BAUD RATE 115200", detail: "Oscilloscope bit-width timing: 1 / 115200 ≈ 8.68 µs per bit at the target link." },
+  { id: "frame", label: "FRAME FORMAT 8N1", detail: "Sensor stream emits 8 data bits, no parity, 1 stop bit; 8E1 inserts parity errors." },
+  { id: "gnd", label: "COMMON GROUND", detail: "Floating grounds inject common-mode noise and bit errors across the UART lines." },
+];
+---
+
+<section
+  class="debug section"
+  id="debug"
+  aria-labelledby="debug-heading"
+  data-scroll-section
+  data-slide="left"
+>
+  <div class="section-header">
+    <div class="section-header-left">
+      <p class="section-index label">05.B / BENCH DIAGNOSTICS</p>
+      <h2 class="section-title" id="debug-heading">UART FAULT LAB</h2>
+      <span class="wire-label" data-wire-label aria-hidden="true">TX/RX</span>
+    </div>
+    <div class="section-header-right label">
+      <span class="case-switch label" role="group" aria-label="Diagnostic scenario">
+        <button class="case-btn label" type="button" data-case-select="uart" aria-pressed="true">[ CASE 01: UART LINK ]</button>
+        <button class="case-btn label" type="button" data-case-select="i2c" aria-pressed="false">[ CASE 02: I2C NACK ]</button>
+      </span>
+    </div>
+  </div>
+
+  <!-- CASE 01: UART -->
+  <div class="debug-case" data-case-panel="uart">
+    <div class="debug-banner label">
+      <span class="debug-case-code">CASE 01</span>
+      <span class="debug-case-title">GARBLED TELEMETRY LINK (MCU ↔ SENSOR MODULE)</span>
+      <span class="debug-case-tag">AEROSENSE / UART1</span>
+    </div>
+
+    <div class="debug-grid">
+      <div class="debug-console">
+        <div class="debug-console-bar label">
+          <span>/DEV/ttyS0 · LIVE SERIAL CAPTURE</span>
+          <span class="debug-live" data-uart-live>● LIVE</span>
+        </div>
+        <div class="debug-log" data-uart-log role="log" aria-label="Live UART serial output" aria-live="off"></div>
+        <div class="debug-console-actions label">
+          <button class="debug-btn" type="button" data-uart-run>[ RUN TEST ]</button>
+          <button class="debug-btn" type="button" data-uart-hint aria-pressed="false" aria-expanded="false" aria-controls="uart-hint-panel">[ INSPECT HINT ]</button>
+          <button class="debug-btn" type="button" data-uart-reset>[ RESET FAULT ]</button>
+        </div>
+        <div class="debug-hint" id="uart-hint-panel" data-uart-hint-panel hidden>
+          <p class="label debug-hint-title">SCOPE NOTES // 4 FAULTS</p>
+          <ul>
+            {uartFaults.map((f) => <li><span class="label">{f.label}:</span> {f.detail}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <div class="debug-controls">
+        <div class="debug-meter label">
+          <span class="debug-meter-title">DIAGNOSTIC METER</span>
+          <span class="debug-meter-value" data-uart-meter>0/4 FAULTS CLEARED</span>
+          <span class="debug-meter-bar" aria-hidden="true">
+            <span class="debug-meter-fill" data-uart-meter-fill></span>
+          </span>
+        </div>
+
+        <div class="debug-fault-list label" data-uart-faults aria-live="off">
+          {uartFaults.map((f) => (
+            <div class="debug-fault-row" data-fault-row={f.id}>
+              <span class="debug-fault-mark">[ ]</span>
+              <span>{f.label}</span>
+            </div>
+          ))}
+        </div>
+
+        <div class="debug-selector" role="group" aria-label="UART wiring">
+          <p class="debug-selector-title label">01 / WIRING</p>
+          <div class="debug-options">
+            {wiringOptions.map((opt, i) => (
+              <button class="debug-opt label" type="button" data-uart-param="wiring" data-value={opt.id} aria-pressed={i === 0 ? "true" : "false"}>{opt.label}</button>
+            ))}
+          </div>
+        </div>
+
+        <div class="debug-selector" role="group" aria-label="UART baud rate">
+          <p class="debug-selector-title label">02 / BAUD RATE</p>
+          <div class="debug-options">
+            {baudOptions.map((baud) => (
+              <button class="debug-opt label" type="button" data-uart-param="baud" data-value={baud} aria-pressed={baud === "9600" ? "true" : "false"}>{baud}</button>
+            ))}
+          </div>
+        </div>
+
+        <div class="debug-selector" role="group" aria-label="UART frame format">
+          <p class="debug-selector-title label">03 / FRAME FORMAT</p>
+          <div class="debug-options">
+            {frameOptions.map((frame) => (
+              <button class="debug-opt label" type="button" data-uart-param="frame" data-value={frame} aria-pressed={frame === "8E1" ? "true" : "false"}>{frame}</button>
+            ))}
+          </div>
+        </div>
+
+        <div class="debug-selector" role="group" aria-label="Common ground">
+          <p class="debug-selector-title label">04 / COMMON GROUND (GND)</p>
+          <div class="debug-options">
+            {gndOptions.map((opt, i) => (
+              <button class="debug-opt label" type="button" data-uart-param="gnd" data-value={opt.id} aria-pressed={i === 0 ? "true" : "false"}>{opt.label}</button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="debug-status label" data-uart-status role="status" aria-live="polite">
+      LINK FAULT: 0/4 PARAMETERS CORRECT · INSPECT WIRING, BAUD, FRAMING AND GROUND REFERENCE.
+    </p>
+  </div>
+
+  <!-- CASE 02: I2C NACK -->
+  <div class="debug-case" data-case-panel="i2c" hidden>
+    <div class="debug-banner label">
+      <span class="debug-case-code">CASE 02</span>
+      <span class="debug-case-title">I2C NACK ON SENSOR BUS (SDA / SCL)</span>
+      <span class="debug-case-tag">AEROSENSE / I2C1</span>
+    </div>
+
+    <div class="debug-grid">
+      <div class="debug-console">
+        <div class="debug-console-bar label">
+          <span>I2C1 · BUS ANALYZER</span>
+          <span class="debug-live" data-i2c-live>● LIVE</span>
+        </div>
+        <div class="debug-log" data-i2c-log role="log" aria-label="Live I2C bus output" aria-live="off"></div>
+        <div class="debug-console-actions label">
+          <button class="debug-btn" type="button" data-i2c-run>[ RUN TEST ]</button>
+          <button class="debug-btn" type="button" data-i2c-hint aria-pressed="false" aria-expanded="false" aria-controls="i2c-hint-panel">[ INSPECT HINT ]</button>
+          <button class="debug-btn" type="button" data-i2c-reset>[ RESET FAULT ]</button>
+        </div>
+        <div class="debug-hint" id="i2c-hint-panel" data-i2c-hint-panel hidden>
+          <p class="label debug-hint-title">LOGIC ANALYZER NOTES // 3 FAULTS</p>
+          <ul>
+            <li><span class="label">PULL-UPS:</span> Open-drain SDA/SCL need 4.7 kΩ to 3V3 for clean rising edges.</li>
+            <li><span class="label">ADDRESS:</span> ICM-42688-P responds at 0x69 when AD0 is strapped high.</li>
+            <li><span class="label">CLOCK:</span> Start at 100 kHz standard mode before pushing the bus to 400 kHz.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="debug-controls">
+        <div class="debug-meter label">
+          <span class="debug-meter-title">DIAGNOSTIC METER</span>
+          <span class="debug-meter-value" data-i2c-meter>0/3 FAULTS CLEARED</span>
+          <span class="debug-meter-bar" aria-hidden="true">
+            <span class="debug-meter-fill" data-i2c-meter-fill></span>
+          </span>
+        </div>
+
+        <div class="debug-selector" role="group" aria-label="I2C pull-up resistors">
+          <p class="debug-selector-title label">01 / SDA-SCL PULL-UPS</p>
+          <div class="debug-options">
+            <button class="debug-opt label" type="button" data-i2c-param="pullups" data-value="none" aria-pressed="true">[ NONE ]</button>
+            <button class="debug-opt label" type="button" data-i2c-param="pullups" data-value="4k7" aria-pressed="false">[ 4.7kΩ TO 3V3 ]</button>
+          </div>
+        </div>
+
+        <div class="debug-selector" role="group" aria-label="IMU I2C address">
+          <p class="debug-selector-title label">02 / IMU ADDRESS (AD0)</p>
+          <div class="debug-options">
+            <button class="debug-opt label" type="button" data-i2c-param="addr" data-value="0x68" aria-pressed="true">[ 0x68 (AD0 LOW) ]</button>
+            <button class="debug-opt label" type="button" data-i2c-param="addr" data-value="0x69" aria-pressed="false">[ 0x69 (AD0 HIGH) ]</button>
+          </div>
+        </div>
+
+        <div class="debug-selector" role="group" aria-label="I2C clock speed">
+          <p class="debug-selector-title label">03 / BUS CLOCK</p>
+          <div class="debug-options">
+            <button class="debug-opt label" type="button" data-i2c-param="speed" data-value="400" aria-pressed="true">[ 400 kHz ]</button>
+            <button class="debug-opt label" type="button" data-i2c-param="speed" data-value="100" aria-pressed="false">[ 100 kHz ]</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <p class="debug-status label" data-i2c-status role="status" aria-live="polite">
+      BUS FAULT: 0/3 PARAMETERS CORRECT · ADDRESS 0x68 RETURNED NACK.
+    </p>
+  </div>
+
+  <!-- STATIC DIAGNOSTIC EXPLANATION for reading mode / no-JS -->
+  <div class="debug-static">
+    <p class="debug-static-title label">[ STATIC DIAGNOSTIC REFERENCE / NO-JS &amp; READING MODE ]</p>
+    <div class="debug-static-grid">
+      <div>
+        <p class="label">CASE 01 // UART LINK</p>
+        <p>TX must cross to RX, both modules must share a common ground, and the sensor telemetry stream is fixed at <strong>115200 8N1</strong>. Any mismatch produces framing errors and garbled bytes such as <code>⸮x9F⸮0xE0⸮@</code>. With all four parameters corrected the link locks to:</p>
+        <pre class="debug-pre">[OK] SYNC 0xAA55 | IMU: OK | BARO: 1013.2 hPa | CRC: PASS
+[OK] LINK STABLE @ 115200 8N1</pre>
+      </div>
+      <div>
+        <p class="label">CASE 02 // I2C NACK</p>
+        <p>Open-drain SDA/SCL require <strong>4.7 kΩ pull-ups to 3V3</strong>; the ICM-42688-P is addressed at <strong>0x69</strong> (AD0 high) and bring-up starts at <strong>100 kHz</strong>. Correct bus configuration returns:</p>
+        <pre class="debug-pre">[OK] 0x69 WHO_AM_I 0x47 | BMP390 0x60 0x60 | CRC: PASS
+[OK] I2C1 STABLE @ 100kHz</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  const debugRoot = document.getElementById("debug");
+  if (debugRoot) {
+    const reducedMotion = () =>
+      document.documentElement.getAttribute("data-motion") === "off" ||
+      document.documentElement.getAttribute("data-reading") === "on";
+
+    const appendLine = (log: HTMLElement | null, text: string, kind: string) => {
+      if (!log) return;
+      const line = document.createElement("div");
+      line.className = `debug-log-line debug-log-${kind}`;
+      line.textContent = text;
+      log.appendChild(line);
+      while (log.childElementCount > 10) log.firstElementChild?.remove();
+      log.scrollTop = log.scrollHeight;
+    };
+
+    // CASE 01: UART ------------------------------------------------------------
+    const uartPanel = debugRoot.querySelector<HTMLElement>('[data-case-panel="uart"]');
+    const uartLog = debugRoot.querySelector<HTMLElement>("[data-uart-log]");
+    const uartStatus = debugRoot.querySelector<HTMLElement>("[data-uart-status]");
+    const uartMeter = debugRoot.querySelector<HTMLElement>("[data-uart-meter]");
+    const uartMeterFill = debugRoot.querySelector<HTMLElement>("[data-uart-meter-fill]");
+    const uartLive = debugRoot.querySelector<HTMLElement>("[data-uart-live]");
+    const uartHintBtn = debugRoot.querySelector<HTMLElement>("[data-uart-hint]");
+    const uartHintPanel = debugRoot.querySelector<HTMLElement>("[data-uart-hint-panel]");
+    const uartFaultRows = Array.from(debugRoot.querySelectorAll<HTMLElement>("[data-fault-row]"));
+    const uartButtons = Array.from(debugRoot.querySelectorAll<HTMLElement>("[data-uart-param]"));
+
+    const uartDefault = () => ({ wiring: "straight", baud: "9600", frame: "8E1", gnd: "floating" });
+    let uart = uartDefault();
+    let uartCleared = 0;
+    const GARBLE = [
+      "⸮x9F⸮0xE0⸮@ ⸮\u0001⸮⸮F⸮",
+      "[ERR] FRAMING · PARITY · NOISE FLOOR HIGH",
+      "⸮⸮0xC3⸮x7F⸮@ ⸮\u0000⸮⸮",
+      "[ERR] SYNC LOST · EXPECTED 0xAA55",
+    ];
+    let garbleIdx = 0;
+
+    const syncUartButtons = () => {
+      uartButtons.forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn.dataset.uartParam && uart[btn.dataset.uartParam as keyof typeof uart] === btn.dataset.value ? "true" : "false");
+      });
+    };
+
+    const uartTick = (announce = false, run = false) => {
+      const cleared =
+        Number(uart.wiring === "crossover") +
+        Number(uart.baud === "115200") +
+        Number(uart.frame === "8N1") +
+        Number(uart.gnd === "connected");
+      const prev = uartCleared;
+      uartCleared = cleared;
+      const locked = cleared === 4;
+
+      if (uartMeter) uartMeter.textContent = `${cleared}/4 FAULTS CLEARED`;
+      if (uartMeterFill) uartMeterFill.style.width = `${(cleared / 4) * 100}%`;
+      if (uartLive) uartLive.textContent = locked ? "■ LOCKED" : "● LIVE";
+      uartFaultRows.forEach((row) => {
+        const id = row.dataset.faultRow;
+        const ok =
+          (id === "wiring" && uart.wiring === "crossover") ||
+          (id === "baud" && uart.baud === "115200") ||
+          (id === "frame" && uart.frame === "8N1") ||
+          (id === "gnd" && uart.gnd === "connected");
+        row.classList.toggle("is-clear", ok);
+        const mark = row.querySelector(".debug-fault-mark");
+        if (mark) mark.textContent = ok ? "[x]" : "[ ]";
+      });
+
+      if (locked) {
+        if (run || announce || prev < 4) {
+          appendLine(uartLog, "[OK] SYNC 0xAA55 | IMU: OK | BARO: 1013.2 hPa | CRC: PASS", "ok");
+          appendLine(uartLog, "[OK] LINK STABLE @ 115200 8N1", "ok");
+        } else {
+          appendLine(uartLog, "[OK] SYNC 0xAA55 | IMU: OK | BARO: 1013.2 hPa | CRC: PASS", "ok");
+        }
+      } else if (cleared >= 3) {
+        appendLine(uartLog, "[PARTIAL] SYNC 0xAA55 | IMU: ?OK | BARO: 1013.? | CRC: FAIL", "warn");
+      } else if (cleared >= 1) {
+        appendLine(uartLog, `[WARN] ${cleared}/4 PARAMS OK · ⸮x9F 0xAA⸮ | IMU: ⸮OK | CRC: FAIL`, "warn");
+      } else {
+        appendLine(uartLog, GARBLE[garbleIdx++ % GARBLE.length], "err");
+      }
+
+      if (announce && uartStatus) {
+        if (locked) {
+          uartStatus.textContent = "LINK LOCKED: 4/4 FAULTS CLEARED · TELEMETRY VERIFIED @ 115200 8N1.";
+        } else if (cleared > prev) {
+          uartStatus.textContent = `FAULT CLEARED: ${cleared}/4 PARAMETERS CORRECT · CONTINUE DIAGNOSIS.`;
+        } else if (cleared < prev) {
+          uartStatus.textContent = `FAULT REINTRODUCED: ${cleared}/4 PARAMETERS CORRECT.`;
+        }
+      } else if (run && uartStatus) {
+        uartStatus.textContent = locked
+          ? "LINK LOCKED: 4/4 FAULTS CLEARED · TELEMETRY VERIFIED @ 115200 8N1."
+          : `LINK FAULT: ${cleared}/4 PARAMETERS CORRECT · RUN TEST AGAIN AFTER ADJUSTMENTS.`;
+      }
+    };
+
+    uartButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const param = btn.dataset.uartParam as keyof typeof uart | undefined;
+        if (!param) return;
+        uart[param] = btn.dataset.value || "";
+        syncUartButtons();
+        uartTick(true);
+      });
+    });
+
+    debugRoot.querySelector("[data-uart-run]")?.addEventListener("click", () => uartTick(true, true));
+    debugRoot.querySelector("[data-uart-reset]")?.addEventListener("click", () => {
+      uart = uartDefault();
+      uartCleared = 0;
+      if (uartLog) uartLog.replaceChildren();
+      syncUartButtons();
+      if (uartStatus) uartStatus.textContent = "FAULT RESET: 0/4 PARAMETERS CORRECT · TELEMETRY LINK GARBLED.";
+      uartTick();
+    });
+    uartHintBtn?.addEventListener("click", () => {
+      if (!uartHintPanel) return;
+      const open = uartHintPanel.hidden;
+      uartHintPanel.hidden = !open;
+      uartHintBtn.setAttribute("aria-pressed", open ? "true" : "false");
+      uartHintBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+
+    // CASE 02: I2C -------------------------------------------------------------
+    const i2cLog = debugRoot.querySelector<HTMLElement>("[data-i2c-log]");
+    const i2cStatus = debugRoot.querySelector<HTMLElement>("[data-i2c-status]");
+    const i2cMeter = debugRoot.querySelector<HTMLElement>("[data-i2c-meter]");
+    const i2cMeterFill = debugRoot.querySelector<HTMLElement>("[data-i2c-meter-fill]");
+    const i2cLive = debugRoot.querySelector<HTMLElement>("[data-i2c-live]");
+    const i2cHintBtn = debugRoot.querySelector<HTMLElement>("[data-i2c-hint]");
+    const i2cHintPanel = debugRoot.querySelector<HTMLElement>("[data-i2c-hint-panel]");
+    const i2cButtons = Array.from(debugRoot.querySelectorAll<HTMLElement>("[data-i2c-param]"));
+
+    const i2cDefault = () => ({ pullups: "none", addr: "0x68", speed: "400" });
+    let i2c = i2cDefault();
+    let i2cCleared = 0;
+
+    const syncI2cButtons = () => {
+      i2cButtons.forEach((btn) => {
+        btn.setAttribute("aria-pressed", btn.dataset.i2cParam && i2c[btn.dataset.i2cParam as keyof typeof i2c] === btn.dataset.value ? "true" : "false");
+      });
+    };
+
+    const i2cTick = (announce = false, run = false) => {
+      const cleared =
+        Number(i2c.pullups === "4k7") +
+        Number(i2c.addr === "0x69") +
+        Number(i2c.speed === "100");
+      const prev = i2cCleared;
+      i2cCleared = cleared;
+      const locked = cleared === 3;
+      if (i2cMeter) i2cMeter.textContent = `${cleared}/3 FAULTS CLEARED`;
+      if (i2cMeterFill) i2cMeterFill.style.width = `${(cleared / 3) * 100}%`;
+      if (i2cLive) i2cLive.textContent = locked ? "■ LOCKED" : "● LIVE";
+
+      if (locked) {
+        appendLine(i2cLog, "[OK] 0x69 WHO_AM_I 0x47 | BMP390 0x60 0x60 | CRC: PASS", "ok");
+        appendLine(i2cLog, "[OK] I2C1 STABLE @ 100kHz", "ok");
+      } else if (cleared >= 1) {
+        appendLine(i2cLog, `[WARN] ${cleared}/3 PARAMS OK · S 0x68 W A NACK · SCL EDGE RINGING`, "warn");
+      } else {
+        appendLine(i2cLog, "[NACK] S 0x68 W A NACK · SDA LOW / NO PULL-UP", "err");
+      }
+
+      if (announce && i2cStatus) {
+        if (locked) i2cStatus.textContent = "BUS LOCKED: 3/3 FAULTS CLEARED · ICM-42688-P AND BMP390 ACK @ 100 kHz.";
+        else if (cleared > prev) i2cStatus.textContent = `FAULT CLEARED: ${cleared}/3 PARAMETERS CORRECT · CONTINUE DIAGNOSIS.`;
+        else if (cleared < prev) i2cStatus.textContent = `FAULT REINTRODUCED: ${cleared}/3 PARAMETERS CORRECT.`;
+      } else if (run && i2cStatus) {
+        i2cStatus.textContent = locked
+          ? "BUS LOCKED: 3/3 FAULTS CLEARED · ICM-42688-P AND BMP390 ACK @ 100 kHz."
+          : `BUS FAULT: ${cleared}/3 PARAMETERS CORRECT · RUN TEST AGAIN AFTER ADJUSTMENTS.`;
+      }
+    };
+
+    i2cButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const param = btn.dataset.i2cParam as keyof typeof i2c | undefined;
+        if (!param) return;
+        i2c[param] = btn.dataset.value || "";
+        syncI2cButtons();
+        i2cTick(true);
+      });
+    });
+
+    debugRoot.querySelector("[data-i2c-run]")?.addEventListener("click", () => i2cTick(true, true));
+    debugRoot.querySelector("[data-i2c-reset]")?.addEventListener("click", () => {
+      i2c = i2cDefault();
+      i2cCleared = 0;
+      if (i2cLog) i2cLog.replaceChildren();
+      syncI2cButtons();
+      if (i2cStatus) i2cStatus.textContent = "FAULT RESET: 0/3 PARAMETERS CORRECT · ADDRESS 0x68 RETURNED NACK.";
+      i2cTick();
+    });
+    i2cHintBtn?.addEventListener("click", () => {
+      if (!i2cHintPanel) return;
+      const open = i2cHintPanel.hidden;
+      i2cHintPanel.hidden = !open;
+      i2cHintBtn.setAttribute("aria-pressed", open ? "true" : "false");
+      i2cHintBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    });
+
+    // Scenario switch ----------------------------------------------------------
+    const caseBtns = Array.from(debugRoot.querySelectorAll<HTMLElement>("[data-case-select]"));
+    let currentCase = "uart";
+    const selectCase = (id: string) => {
+      currentCase = id;
+      debugRoot.querySelectorAll<HTMLElement>("[data-case-panel]").forEach((panel) => {
+        panel.hidden = panel.dataset.casePanel !== id;
+      });
+      caseBtns.forEach((btn) => btn.setAttribute("aria-pressed", btn.dataset.caseSelect === id ? "true" : "false"));
+    };
+    caseBtns.forEach((btn) => btn.addEventListener("click", () => selectCase(btn.dataset.caseSelect || "uart")));
+
+    // Seed initial log lines and start the live stream (FX ON only)
+    syncUartButtons();
+    syncI2cButtons();
+    if (uartLog) uartLog.replaceChildren();
+    if (i2cLog) i2cLog.replaceChildren();
+    uartTick(false, true);
+    i2cTick(false, true);
+
+    window.setInterval(() => {
+      if (reducedMotion() || document.hidden || debugRoot.hidden) return;
+      if (currentCase === "uart") uartTick();
+      else i2cTick();
+    }, 1100);
+  }
+</script>
+
+<style>
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 28px 24px;
+    border-bottom: var(--grid-line);
+  }
+
+  .section-index {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .section-header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    min-width: 0;
+  }
+
+  .case-switch {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+    font-size: 0.62rem;
+  }
+
+  .case-btn {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    transition: none;
+  }
+
+  .case-btn:hover,
+  .case-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+
+  .debug-case[hidden],
+  .debug-hint[hidden] {
+    display: none !important;
+  }
+
+  .debug-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+    padding: 12px 24px;
+    border-bottom: var(--grid-line);
+    font-size: 0.66rem;
+    letter-spacing: 0.06em;
+  }
+
+  .debug-case-code {
+    padding: 2px 6px;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 700;
+  }
+
+  .debug-case-title {
+    font-weight: 700;
+  }
+
+  .debug-case-tag {
+    margin-left: auto;
+    color: var(--muted);
+  }
+
+  .debug-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    border-bottom: var(--grid-line);
+    min-width: 0;
+  }
+
+  .debug-console {
+    display: flex;
+    flex-direction: column;
+    border-right: var(--grid-line);
+    min-width: 0;
+  }
+
+  .debug-console-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 16px;
+    border-bottom: var(--grid-line);
+    background: var(--inv-bg);
+    color: var(--inv-fg);
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+  }
+
+  .debug-live {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .debug-log {
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 4px;
+    min-height: 248px;
+    max-height: 248px;
+    padding: 12px 16px;
+    overflow-y: auto;
+    overflow-x: clip;
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    line-height: 1.55;
+    min-width: 0;
+  }
+
+  .debug-log-line {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .debug-log-err { color: var(--accent); }
+  .debug-log-warn { color: var(--muted); }
+  .debug-log-ok { color: var(--fg); font-weight: 700; }
+
+  .debug-console-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px;
+    border-top: var(--grid-line);
+  }
+
+  .debug-btn {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.6rem;
+    letter-spacing: 0.06em;
+    transition: none;
+  }
+
+  .debug-btn:hover,
+  .debug-btn[aria-pressed="true"] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .debug-hint {
+    padding: 12px 16px 16px;
+    border-top: var(--grid-line);
+    font-size: 0.66rem;
+    line-height: 1.6;
+    min-width: 0;
+  }
+
+  .debug-hint-title {
+    margin: 0 0 8px;
+    color: var(--accent);
+    font-size: 0.62rem;
+  }
+
+  .debug-hint ul {
+    margin: 0;
+    padding-left: 18px;
+  }
+
+  .debug-hint li + li {
+    margin-top: 6px;
+  }
+
+  .debug-controls {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .debug-meter {
+    display: grid;
+    gap: 8px;
+    padding: 14px 16px;
+    border-bottom: var(--grid-line);
+    font-size: 0.64rem;
+  }
+
+  .debug-meter-title {
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .debug-meter-value {
+    color: var(--accent);
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+  }
+
+  .debug-meter-bar {
+    display: block;
+    height: 6px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+  }
+
+  .debug-meter-fill {
+    display: block;
+    height: 100%;
+    width: 0%;
+    background: var(--accent);
+    transition: width 160ms linear;
+  }
+
+  .debug-fault-list {
+    display: grid;
+    border-bottom: var(--grid-line);
+    font-size: 0.6rem;
+  }
+
+  .debug-fault-row {
+    display: flex;
+    gap: 8px;
+    padding: 7px 16px;
+    border-bottom: var(--grid-line);
+    color: var(--muted);
+  }
+
+  .debug-fault-row:last-child {
+    border-bottom: 0;
+  }
+
+  .debug-fault-row.is-clear {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .debug-selector {
+    padding: 12px 16px;
+    border-bottom: var(--grid-line);
+    min-width: 0;
+  }
+
+  .debug-selector:last-child {
+    border-bottom: 0;
+  }
+
+  .debug-selector-title {
+    margin: 0 0 8px;
+    color: var(--muted);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+  }
+
+  .debug-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .debug-opt {
+    padding: 7px 9px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    text-align: left;
+    transition: none;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .debug-opt:hover,
+  .debug-opt[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+
+  .debug-status {
+    margin: 0;
+    padding: 12px 24px;
+    border-bottom: var(--grid-line);
+    color: var(--accent);
+    font-size: 0.66rem;
+    line-height: 1.6;
+    letter-spacing: 0.04em;
+  }
+
+  .debug-static {
+    border-bottom: var(--grid-line);
+    padding: 14px 24px 22px;
+  }
+
+  .debug-static-title {
+    margin: 0 0 12px;
+    color: var(--accent);
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+
+  .debug-static-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 24px;
+  }
+
+  .debug-static-grid > div {
+    min-width: 0;
+  }
+
+  .debug-static-grid p:not(.label) {
+    margin: 6px 0 0;
+    font-size: 0.74rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .debug-pre {
+    margin: 10px 0 0;
+    padding: 10px 12px;
+    border: var(--grid-line);
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  html[data-contrast="high"] :is(.case-btn, .debug-btn, .debug-opt, .debug-meter-bar) {
+    border-width: 2px;
+  }
+
+  html[data-reading="on"] .debug-case {
+    display: none !important;
+  }
+
+  html[data-reading="on"] .debug-static {
+    display: block !important;
+  }
+
+  html[data-reading="on"] .debug-static-grid {
+    grid-template-columns: 1fr !important;
+  }
+
+  html[data-reading="on"] .debug-static-grid p:not(.label) {
+    max-width: 68ch;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  html:not(.js-motion) .debug-case {
+    display: none !important;
+  }
+
+  html:not(.js-motion) .debug-static {
+    display: block !important;
+  }
+
+  @media (max-width: 900px) {
+    .debug-grid {
+      grid-template-columns: 1fr;
+    }
+    .debug-console {
+      border-right: 0;
+      border-bottom: var(--grid-line);
+    }
+    .debug-static-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px 16px;
+    }
+    .section-header-right,
+    .case-switch {
+      align-items: flex-start;
+      justify-content: flex-start;
+    }
+    .debug-banner,
+    .debug-status,
+    .debug-static {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .debug-case-tag {
+      margin-left: 0;
+    }
+    .debug-log {
+      min-height: 200px;
+      max-height: 200px;
+    }
+    .debug-static-grid {
+      gap: 16px;
+    }
+  }
+</style>

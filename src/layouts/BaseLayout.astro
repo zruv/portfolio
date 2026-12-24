@@ -1,0 +1,261 @@
+---
+import "../styles/global.css";
+import "@fontsource/space-grotesk/400.css";
+import "@fontsource/space-grotesk/500.css";
+import "@fontsource/space-grotesk/700.css";
+import "@fontsource/jetbrains-mono/400.css";
+import "@fontsource/jetbrains-mono/500.css";
+import "@fontsource/jetbrains-mono/700.css";
+import CommandBar from "../components/CommandBar.astro";
+import ScrollToTop from "../components/ScrollToTop.astro";
+import BootSequence from "../components/BootSequence.astro";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const {
+  title = "Dhruv Pratap Singh — ECE Engineer & Designer",
+  description = "Final-year Electronics and Communication Engineering undergraduate. I engineer autonomous hardware, RF/radar interfaces, and bare-metal firmware—and design the minimal interfaces that control them.",
+} = Astro.props;
+
+const canonicalURL = new URL(Astro.url.pathname, Astro.site ?? "https://zruv.dev");
+const railTicks = Array.from({ length: 20 }, (_, i) => i);
+---
+<!doctype html>
+<html lang="en" data-theme="light" data-motion="on">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="generator" content={Astro.generator} />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalURL} />
+
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalURL} />
+
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+
+    <meta name="theme-color" content="#F4F4F0" />
+    <meta name="color-scheme" content="light dark" />
+
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+
+    <style is:inline>
+      html.boot-pending body {
+        visibility: hidden;
+      }
+    </style>
+
+    <script is:inline>
+      (function () {
+        try {
+          var t = localStorage.getItem("zruv-theme");
+          if (t === "light" || t === "dark" || t === "blueprint" || t === "terminal") {
+            document.documentElement.setAttribute("data-theme", t);
+          }
+        } catch (e) {}
+        try {
+          var c = localStorage.getItem("zruv-contrast");
+          document.documentElement.setAttribute("data-contrast", c === "high" ? "high" : "normal");
+        } catch (e) {}
+        try {
+          var r = localStorage.getItem("zruv-reading");
+          document.documentElement.setAttribute("data-reading", r === "on" ? "on" : "off");
+          var m = localStorage.getItem("zruv-motion");
+          var reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          var motionSetting = r === "on" ? "off" : (m === "on" || m === "off" ? m : reduced ? "off" : "on");
+          document.documentElement.setAttribute("data-motion", motionSetting);
+        } catch (e) {}
+        try {
+          var i = localStorage.getItem("zruv-intent");
+          document.documentElement.setAttribute(
+            "data-intent",
+            i === "embedded" || i === "design" || i === "rf" ? i : "default"
+          );
+        } catch (e) {}
+        try {
+          var seen = localStorage.getItem("zruv-boot-seen") === "1";
+          var motionReady = document.documentElement.getAttribute("data-motion") !== "off";
+          var readingOff = document.documentElement.getAttribute("data-reading") !== "on";
+          var noReduce = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          if (!seen && motionReady && readingOff && noReduce) {
+            document.documentElement.classList.add("boot-pending");
+            window.setTimeout(function () {
+              if (
+                document.documentElement.classList.contains("boot-pending") &&
+                !document.documentElement.hasAttribute("data-boot-active")
+              ) {
+                document.documentElement.classList.remove("boot-pending");
+              }
+            }, 2500);
+          }
+        } catch (e) {}
+      })();
+    </script>
+  </head>
+  <body>
+    <noscript>
+      <div class="noscript-banner label" role="status">
+        [ JS PAUSED ] Live animations, theme switching, and terminal commands are paused. All portfolio content and expandable project specs remain fully accessible.
+      </div>
+    </noscript>
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
+    <div class="theme-flash" id="theme-flash" aria-hidden="true"></div>
+    <div class="zruv-crosshair" id="zruv-crosshair" aria-hidden="true">
+      <span class="crosshair-h"></span>
+      <span class="crosshair-v"></span>
+    </div>
+
+    <aside class="vernier-rail" aria-hidden="true">
+      <span class="rail-arrow rail-arrow-down">▼</span>
+      <span class="rail-arrow rail-arrow-up">▲</span>
+      <div class="rail-ticks">
+        {railTicks.map((i) => (
+          <span class="rail-tick" data-rail-tick={i}></span>
+        ))}
+      </div>
+      <span class="rail-label label">Y</span>
+    </aside>
+
+    <a class="skip-link" href="#main-content">Skip to content</a>
+    <div class="site-frame">
+      <slot />
+    </div>
+    <CommandBar />
+    <ScrollToTop />
+    <BootSequence />
+    <script>
+      import "../scripts/core.ts";
+      import "../scripts/motion.ts";
+      import "../scripts/adaptive.ts";
+      import "../scripts/a11y.ts";
+    </script>
+  </body>
+</html>
+
+<style>
+  .zruv-crosshair {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 0;
+    height: 0;
+    z-index: 990;
+    pointer-events: none;
+    opacity: 0;
+    will-change: transform;
+  }
+
+  .zruv-crosshair.is-live {
+    opacity: 1;
+  }
+
+  .crosshair-h,
+  .crosshair-v {
+    position: absolute;
+    background: var(--accent);
+  }
+
+  .crosshair-h {
+    left: -9px;
+    top: 0;
+    width: 19px;
+    height: 1px;
+  }
+
+  .crosshair-v {
+    left: 0;
+    top: -9px;
+    width: 1px;
+    height: 19px;
+  }
+
+  .vernier-rail {
+    position: fixed;
+    right: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 480;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    width: 26px;
+    padding: 10px 0;
+    background: var(--bg);
+    border-left: var(--grid-line);
+    pointer-events: none;
+  }
+
+  .rail-arrow {
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    line-height: 1;
+    color: var(--accent);
+  }
+
+  .rail-arrow-up {
+    display: none;
+  }
+
+  :global(html[data-scroll-dir="up"]) .rail-arrow-down {
+    display: none;
+  }
+
+  :global(html[data-scroll-dir="up"]) .rail-arrow-up {
+    display: block;
+  }
+
+  .rail-ticks {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    width: 100%;
+  }
+
+  .rail-tick {
+    display: block;
+    width: 10px;
+    height: 1px;
+    background: var(--border);
+    transform-origin: right center;
+    transform: scaleX(0.5);
+    transition: none;
+  }
+
+  .rail-tick.is-near {
+    transform: scaleX(1);
+  }
+
+  .rail-tick.is-active {
+    width: 18px;
+    height: 2px;
+    background: var(--accent);
+    transform: scaleX(1);
+  }
+
+  .rail-label {
+    font-size: 0.56rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 1023px) {
+    .vernier-rail {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .zruv-crosshair {
+      display: none;
+    }
+  }
+</style>

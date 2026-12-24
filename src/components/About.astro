@@ -1,0 +1,289 @@
+---
+const specs = [
+  { label: "DEGREE", value: "B.Tech, Electronics & Communication Engineering" },
+  { label: "LOCATION", value: "New Delhi, India" },
+  { label: "CLASS OF", value: "2027" },
+  { label: "FOCUS", value: "Core EC · Embedded Systems · RF/Radar · Minimal UI Design" },
+];
+---
+
+<section
+  class="about section"
+  id="about"
+  aria-labelledby="about-heading"
+  data-scroll-section
+  data-slide="right"
+  data-curtain-target
+>
+  <div class="section-header" data-reveal>
+    <div class="section-header-left">
+      <p class="section-index label">10 / ABOUT / PHILOSOPHY</p>
+      <h2 class="section-title" id="about-heading">THE "WHY BOTH?" SECTION</h2>
+      <span class="wire-label" data-wire-label aria-hidden="true">ABOUT</span>
+    </div>
+  </div>
+
+  <div class="about-grid">
+    <div class="about-main">
+      <svg
+        class="about-wireframe"
+        viewBox="0 0 200 200"
+        fill="none"
+        aria-hidden="true"
+      >
+        <rect x="56" y="56" width="88" height="88" stroke="currentColor" stroke-width="1" />
+        <rect x="70" y="70" width="60" height="60" stroke="currentColor" stroke-width="1" />
+        <circle cx="100" cy="100" r="88" stroke="currentColor" stroke-width="1" />
+        <circle cx="100" cy="100" r="64" stroke="currentColor" stroke-width="1" />
+        <line x1="100" y1="0" x2="100" y2="200" stroke="currentColor" stroke-width="1" />
+        <line x1="0" y1="100" x2="200" y2="100" stroke="currentColor" stroke-width="1" />
+        <path d="M70 56V40M85 56V40M100 56V40M115 56V40M130 56V40M70 144V160M85 144V160M100 144V160M115 144V160M130 144V160M56 70H40M56 85H40M56 100H40M56 115H40M56 130H40M144 70H160M144 85H160M144 100H160M144 115H160M144 130H160" stroke="currentColor" stroke-width="1" />
+      </svg>
+      <p class="about-lead">
+        <span class="about-lead-line">Most engineers treat design as an afterthought.</span>
+        <span class="about-lead-line">Most designers never touch a schematic.</span>
+      </p>
+
+      <div class="about-body">
+        <p class="about-paragraph">
+          I'm <strong>Dhruv Pratap Singh</strong>, a final-year Electronics and Communication Engineering undergraduate (graduating <strong>June 2027</strong>). My work sits where raw physics meets human legibility—routing PCBs, writing register-level drivers, and interfacing RF hardware, then stripping away visual noise until the interface feels as deliberate as the circuit beneath it.
+        </p>
+        <p class="about-paragraph" data-intent-mark="design">
+          When I'm not in KiCad, Zephyr RTOS, or debugging autonomous drones, I'm tweaking Wayland compositors on Arch Linux, solving cybersecurity labs on TryHackMe, or refining visual systems.
+        </p>
+      </div>
+    </div>
+
+    <aside class="about-specs" aria-label="Quick specs">
+      <div class="specs-header">
+        <p class="specs-title label">QUICK SPECS</p>
+        <span class="specs-mark label" aria-hidden="true">[REF: 05-A]</span>
+      </div>
+
+      <dl class="specs-list">
+        {specs.map((spec) => (
+          <div class="spec-row">
+            <dt class="spec-label label">{spec.label}</dt>
+            <dd class="spec-value">{spec.value}</dd>
+          </div>
+        ))}
+      </dl>
+
+      <div class="specs-footer label">
+        <span class="specs-footer-left">LOCATION: NEW DELHI, INDIA</span>
+        <span class="specs-footer-right">STATUS: AVAILABLE</span>
+      </div>
+    </aside>
+  </div>
+</section>
+
+<style>
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 28px 24px;
+    border-bottom: var(--grid-line);
+  }
+
+  .section-index {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .about-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.65fr);
+    align-items: stretch;
+  }
+
+  .about-main {
+    position: relative;
+    overflow-x: clip;
+    padding: 32px 24px;
+    border-right: var(--grid-line);
+    min-width: 0;
+  }
+
+  .about-wireframe {
+    position: absolute;
+    right: 18px;
+    bottom: 18px;
+    width: 180px;
+    height: 180px;
+    color: var(--border);
+    opacity: 0.28;
+    pointer-events: none;
+    transform: rotate(calc(var(--sec-p, 0) * 180deg));
+    will-change: transform;
+  }
+
+  .about-lead,
+  .about-body {
+    position: relative;
+    z-index: 2;
+  }
+
+  @media (min-width: 1024px) {
+    .about-specs {
+      position: sticky;
+      top: 152px;
+      align-self: start;
+    }
+  }
+
+  .about-lead {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 3.8vw, 3.4rem);
+    line-height: 1.05;
+    letter-spacing: -0.03em;
+    font-weight: 700;
+    text-transform: uppercase;
+    max-width: 980px;
+  }
+
+  .about-lead-line {
+    display: block;
+  }
+
+  .about-lead-line + .about-lead-line {
+    margin-top: 4px;
+    color: var(--muted);
+  }
+
+  .about-body {
+    margin-top: 32px;
+    max-width: 760px;
+    display: grid;
+    gap: 18px;
+  }
+
+  .about-paragraph {
+    margin: 0;
+    font-size: 1rem;
+    line-height: 1.85;
+    color: var(--fg);
+  }
+
+  .about-paragraph strong {
+    font-weight: 600;
+  }
+
+  .about-specs {
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  .specs-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    padding: 18px 20px;
+    border-bottom: var(--grid-line);
+  }
+
+  .specs-title {
+    margin: 0;
+    font-size: 0.72rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  .specs-mark {
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+
+  .specs-list {
+    margin: 0;
+    padding: 0;
+    flex: 1;
+  }
+
+  .spec-row {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+    padding: 18px 20px;
+    border-bottom: var(--grid-line);
+  }
+
+  .spec-label {
+    font-size: 0.66rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+  }
+
+  .spec-value {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.84rem;
+    line-height: 1.75;
+    letter-spacing: 0.01em;
+    color: var(--fg);
+    max-width: 32ch;
+  }
+
+  .specs-footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .specs-footer-right {
+    color: var(--accent);
+  }
+
+  @media (max-width: 1000px) {
+    .about-grid {
+      grid-template-columns: 1fr;
+    }
+    .about-main {
+      border-right: 0;
+      border-bottom: var(--grid-line);
+    }
+    .spec-value {
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .section-header {
+      padding: 22px 16px;
+    }
+    .about-main {
+      padding: 24px 16px;
+    }
+    .specs-header,
+    .spec-row,
+    .specs-footer {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .specs-footer {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+  }
+</style>

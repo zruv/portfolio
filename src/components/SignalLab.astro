@@ -1,0 +1,263 @@
+---
+const modes = [
+  { id: "sine", label: "[SINE]", note: "CARRIER / ANALOG" },
+  { id: "pwm", label: "[PWM]", note: "DUTY / ACTUATION" },
+  { id: "uart", label: "[UART]", note: "8N1 / SERIAL" },
+  { id: "chirp", label: "[FMCW CHIRP]", note: "RADAR / SWEEP" },
+];
+---
+
+<section
+  class="signal section"
+  id="signal"
+  aria-labelledby="signal-heading"
+  data-scroll-section
+  data-slide="right"
+  data-intent-trigger="rf"
+>
+  <div class="section-header">
+    <div class="section-header-left">
+      <p class="section-index label">05 / SIGNAL LAB</p>
+      <h2 class="section-title" id="signal-heading">SIGNAL LAB</h2>
+      <span class="wire-label" data-wire-label aria-hidden="true">LAB</span>
+    </div>
+    <div class="section-header-right label">
+      <span class="section-count" id="signal-mode-label">[SINE]</span>
+      <span class="section-note" id="signal-fx-status">[FX: ACTIVE]</span>
+      <span class="intent-priority label">[ PRIORITY: RF SIGNAL LAB ]</span>
+    </div>
+  </div>
+
+  <p class="sr-only" id="signal-description" aria-live="polite">
+    Sine wave oscillating at 2.0 kilohertz, 3.3 volts peak-to-peak.
+  </p>
+
+  <div class="signal-scope">
+    <canvas
+      class="signal-canvas"
+      id="signal-canvas"
+      role="img"
+      aria-label="Live oscilloscope waveform for the selected signal mode"
+    ></canvas>
+    <div class="signal-axis label" aria-hidden="true">
+      <span>CH0 / 0V</span>
+      <span>TIME BASE →</span>
+      <span>SCROLL VELOCITY MODULATES FREQUENCY</span>
+    </div>
+  </div>
+
+  <div class="signal-controls label" role="group" aria-label="Waveform mode">
+    {modes.map((mode, i) => (
+      <button
+        class="signal-btn"
+        type="button"
+        data-signal-btn={mode.id}
+        aria-pressed={i === 0 ? "true" : "false"}
+      >
+        <span class="signal-btn-label">{mode.label}</span>
+        <span class="signal-btn-note">{mode.note}</span>
+      </button>
+    ))}
+  </div>
+
+  <div class="signal-note label">
+    <span>TI mmWAVE RADAR · SDR · PASSIVE RADAR · COUNTER-UAS (C-UAS)</span>
+    <span>REGISTER-LEVEL I2C / SPI / UART · MAVLINK · ESP-NOW · MQTT</span>
+  </div>
+</section>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLElement>("[data-signal-btn]"));
+  const modeLabel = document.getElementById("signal-mode-label");
+  const description = document.getElementById("signal-description");
+  const names: Record<string, string> = {
+    sine: "[SINE]",
+    pwm: "[PWM]",
+    uart: "[UART]",
+    chirp: "[FMCW CHIRP]",
+  };
+  const descriptions: Record<string, string> = {
+    sine: "Sine wave oscillating at 2.0 kilohertz, 3.3 volts peak-to-peak.",
+    pwm: "Pulse width modulation square wave at 1.0 kilohertz with 35 percent duty cycle, 3.3 volts amplitude.",
+    uart: "Universal asynchronous receiver-transmitter 8N1 serial frame: one start bit, eight data bits, one stop bit, 115200 baud.",
+    chirp: "Frequency-modulated continuous-wave radar chirp sweeping from 500 megahertz to 3.0 gigahertz.",
+  };
+
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const mode = btn.dataset.signalBtn || "sine";
+      buttons.forEach((b) => {
+        const active = b === btn;
+        b.classList.toggle("is-active", active);
+        b.setAttribute("aria-pressed", active ? "true" : "false");
+      });
+      if (modeLabel) modeLabel.textContent = names[mode] || "[SINE]";
+      if (description) description.textContent = descriptions[mode] || descriptions.sine;
+      document.dispatchEvent(new CustomEvent("zruv:signal-mode", { detail: mode }));
+    });
+  });
+</script>
+
+<style>
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 28px 24px;
+    border-bottom: var(--grid-line);
+  }
+
+  .section-index {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .section-header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .section-count {
+    color: var(--accent);
+  }
+
+  .signal-scope {
+    border-bottom: var(--grid-line);
+    min-width: 0;
+  }
+
+  .signal-canvas {
+    display: block;
+    width: 100%;
+    height: 260px;
+  }
+
+  .signal-axis {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    padding: 10px 24px;
+    border-top: var(--grid-line);
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+
+  .signal-controls {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: var(--grid-line);
+  }
+
+  .signal-btn {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 8px;
+    padding: 16px 20px;
+    border-right: var(--grid-line);
+    font-family: var(--font-mono);
+    text-align: left;
+    min-width: 0;
+    transition: none;
+  }
+
+  .signal-btn:last-child {
+    border-right: 0;
+  }
+
+  .signal-btn:hover,
+  .signal-btn.is-active {
+    background: var(--inv-bg);
+    color: var(--inv-fg);
+  }
+
+  .signal-btn-label {
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+  }
+
+  .signal-btn:hover .signal-btn-label,
+  .signal-btn.is-active .signal-btn-label {
+    color: var(--accent);
+  }
+
+  .signal-btn-note {
+    font-size: 0.58rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  .signal-btn:hover .signal-btn-note,
+  .signal-btn.is-active .signal-btn-note {
+    color: var(--inv-muted);
+  }
+
+  .signal-note {
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 24px;
+    padding: 14px 24px;
+    font-size: 0.62rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+
+  @media (max-width: 900px) {
+    .signal-controls {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .signal-btn:nth-child(2) {
+      border-right: 0;
+    }
+    .signal-btn:nth-child(1),
+    .signal-btn:nth-child(2) {
+      border-bottom: var(--grid-line);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px 16px;
+    }
+    .section-header-right {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .signal-canvas {
+      height: 200px;
+    }
+    .signal-axis,
+    .signal-note {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .signal-btn {
+      padding: 14px 16px;
+    }
+  }
+</style>

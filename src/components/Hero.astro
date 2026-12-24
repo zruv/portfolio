@@ -1,0 +1,496 @@
+---
+const tickerItems = [
+  "PCB DESIGN (KICAD)",
+  "ZEPYHR RTOS",
+  "VERILOG & VHDL",
+  "RF & PASSIVE RADAR",
+  "ROS 2 HUMBLE",
+  "AUTONOMOUS UAVs",
+  "BARE-METAL C/C++",
+  "FIGMA & UI SYSTEMS",
+];
+---
+
+<section
+  class="hero"
+  id="top"
+  aria-label="Introduction"
+  data-scroll-section
+  data-slide="left"
+  data-curtain-target
+>
+  <div class="hero-inner">
+    <div class="hero-meta label" data-reveal>
+      <span class="hero-index">01 / INTRO</span>
+      <span class="hero-tag">// HARDWARE · EMBEDDED · RF · INTERFACE DESIGN</span>
+    </div>
+
+    <div class="hero-main" data-reveal>
+      <span class="wire-label" data-wire-label aria-hidden="true">INTRO</span>
+      <p class="hero-overline label">FINAL-YEAR ELECTRONICS &amp; COMMUNICATION ENGINEERING</p>
+      <h1 class="hero-title">
+        <span class="hero-title-line" data-scramble-onload data-scramble-text="DHRUV PRATAP">DHRUV PRATAP</span>
+        <span class="hero-title-line"><span data-scramble-onload data-scramble-text="SINGH">SINGH</span><span class="hero-title-dot">.</span></span>
+      </h1>
+      <p class="hero-subtitle">
+        <span class="hero-subtitle-line" data-scramble-onload data-scramble-text="SILICON TO PIXEL.">SILICON TO PIXEL.</span>
+      </p>
+    </div>
+
+    <div class="hero-bottom" data-reveal>
+      <div class="hero-subhead-wrap">
+        <p class="hero-subhead">
+          <span class="hero-subhead-lead">Final-year Electronics and Communication Engineering undergraduate.</span>
+          <span class="hero-subhead-body">I engineer autonomous hardware, RF/radar interfaces, and bare-metal firmware—and design the minimal interfaces that control them.</span>
+        </p>
+      </div>
+
+      <div class="hero-actions" aria-label="Primary actions">
+        <a class="hero-btn hero-btn-primary" href="#work">
+          <span class="hero-btn-label">[ VIEW PROJECTS ↓ ]</span>
+        </a>
+        <a class="hero-btn" href="/resume.pdf" download>
+          <span class="hero-btn-label">[ DOWNLOAD CV ↗ ]</span>
+        </a>
+        <a class="hero-btn" href="https://github.com/zruv" target="_blank" rel="noopener noreferrer">
+          <span class="hero-btn-label">[ GITHUB / ZRV ]</span>
+        </a>
+      </div>
+    </div>
+  </div>
+
+  <div class="hero-side">
+    <div class="hero-side-cell hero-side-top label" data-reveal>
+      <span class="hero-side-label">[ STATUS: ACTIVE ]</span>
+      <span class="hero-side-code">ZRUV-001</span>
+    </div>
+    <div class="hero-side-cell hero-side-mid" data-reveal>
+      <div class="hero-side-block">
+        <span class="hero-side-label label">DISCIPLINE</span>
+        <span class="hero-side-value">ECE / HW / UI</span>
+      </div>
+      <div class="hero-side-block">
+        <span class="hero-side-label label">MODE</span>
+        <span class="hero-side-value">BUILD / MEASURE / REFINE</span>
+      </div>
+    </div>
+    <div class="hero-side-cell hero-side-bottom" data-reveal>
+      <div class="hero-side-block hero-side-block-accent">
+        <span class="hero-side-label label">SIGNAL</span>
+        <span class="hero-side-value">ACTIVE</span>
+      </div>
+      <button class="hero-side-cta label" type="button" data-cmd-open>[ ⌘K COMMAND BAR ↗ ]</button>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-rows: auto minmax(400px, 1fr) auto;
+    border-bottom: var(--grid-line);
+    min-height: max(520px, calc(100svh - 160px));
+    background: var(--bg);
+  }
+
+  .hero-inner,
+  .hero-side {
+    display: contents;
+  }
+
+  .hero-meta {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 24px;
+    padding: 18px 24px;
+    border-right: var(--grid-line);
+    border-bottom: var(--grid-line);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    min-width: 0;
+  }
+
+  .hero-index {
+    color: var(--accent);
+    flex-shrink: 0;
+  }
+
+  .hero-tag {
+    color: var(--muted);
+    text-align: right;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .hero-main {
+    grid-column: 1;
+    grid-row: 2;
+    position: relative;
+    overflow-x: clip;
+    padding: 48px 24px 40px;
+    border-right: var(--grid-line);
+    border-bottom: var(--grid-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    min-width: 0;
+  }
+
+  .hero-title {
+    transform: translate3d(
+      calc(var(--sec-offset, 0) * var(--slide-sign, 1) * -20px),
+      0,
+      0
+    );
+  }
+
+  .hero-overline {
+    position: relative;
+    z-index: 2;
+    margin: 0 0 20px;
+    font-size: 0.72rem;
+    letter-spacing: 0.14em;
+    color: var(--muted);
+  }
+
+  .hero-title {
+    position: relative;
+    z-index: 2;
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 0.88;
+    letter-spacing: -0.045em;
+    font-size: clamp(2.4rem, 9.6vw, 8.8rem);
+    word-spacing: 0.05em;
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+
+  .hero-title-line {
+    display: block;
+  }
+
+  .hero-title-dot {
+    color: var(--accent);
+  }
+
+  .hero-subtitle {
+    position: relative;
+    z-index: 2;
+    margin: 28px 0 0;
+    font-family: var(--font-display);
+    font-weight: 700;
+    text-transform: uppercase;
+    line-height: 0.95;
+    letter-spacing: -0.02em;
+    font-size: clamp(1.35rem, 4.2vw, 4rem);
+    overflow-wrap: anywhere;
+    max-width: 100%;
+  }
+
+  .hero-subtitle-line {
+    display: inline-block;
+    padding: 0.08em 0;
+    border-bottom: 3px solid var(--accent);
+  }
+
+  .hero-bottom {
+    grid-column: 1;
+    grid-row: 3;
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    border-right: var(--grid-line);
+    min-width: 0;
+  }
+
+  .hero-subhead-wrap {
+    padding: 28px 24px;
+    border-right: var(--grid-line);
+    display: flex;
+    align-items: flex-end;
+    min-width: 0;
+  }
+
+  .hero-subhead {
+    margin: 0;
+    max-width: 62ch;
+    font-size: 1rem;
+    line-height: 1.65;
+    color: var(--fg);
+  }
+
+  .hero-subhead-lead {
+    display: block;
+  }
+
+  .hero-subhead-body {
+    display: block;
+    margin-top: 10px;
+    color: var(--muted);
+  }
+
+  .hero-subhead strong {
+    font-weight: 500;
+    color: var(--fg);
+  }
+
+  .hero-actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    align-content: stretch;
+    min-width: 0;
+  }
+
+  .hero-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: flex-start;
+    padding: 18px 24px;
+    border-bottom: var(--grid-line);
+    min-height: 60px;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--fg);
+    background: var(--bg);
+    transition: background-color 120ms linear, color 120ms linear;
+  }
+
+  .hero-btn:last-child {
+    border-bottom: 0;
+  }
+
+  .hero-btn:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .hero-btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-bottom: var(--grid-line);
+  }
+
+  .hero-btn-primary:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .hero-btn-label {
+    display: inline-block;
+  }
+
+  /* Row-aligned right column: status, metadata, CTA */
+  .hero-side-top {
+    grid-column: 2;
+    grid-row: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 18px 20px;
+    border-bottom: var(--grid-line);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .hero-side-top .hero-side-label {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .hero-side-code {
+    color: var(--muted);
+  }
+
+  .hero-side-mid {
+    grid-column: 2;
+    grid-row: 2;
+    display: flex;
+    flex-direction: column;
+    border-bottom: var(--grid-line);
+    min-width: 0;
+  }
+
+  .hero-side-bottom {
+    grid-column: 2;
+    grid-row: 3;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+
+  .hero-side-block {
+    flex: 1 1 0;
+    padding: 20px;
+    border-bottom: var(--grid-line);
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .hero-side-mid .hero-side-block:last-child {
+    border-bottom: 0;
+  }
+
+  .hero-side-bottom .hero-side-block {
+    flex: 0 0 auto;
+    min-height: 110px;
+  }
+
+  .hero-side-label {
+    font-size: 0.66rem;
+    letter-spacing: 0.12em;
+    color: var(--muted);
+  }
+
+  .hero-side-value {
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1.5;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--fg);
+    max-width: 14ch;
+  }
+
+  .hero-side-block-accent .hero-side-value {
+    color: var(--accent);
+  }
+
+  .hero-side-block-accent .hero-side-value::before {
+    content: "● ";
+    color: var(--accent);
+  }
+
+  .hero-side-cta {
+    display: flex;
+    align-items: center;
+    padding: 18px 20px;
+    min-height: 60px;
+    border-bottom: 0;
+    background: var(--bg);
+    color: var(--accent);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    transition: none;
+  }
+
+  .hero-side-cta:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  @media (max-width: 1100px) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: auto minmax(360px, 1fr) auto auto;
+      min-height: auto;
+    }
+    .hero-meta,
+    .hero-main,
+    .hero-bottom {
+      grid-column: 1;
+      border-right: 0;
+    }
+    .hero-main {
+      min-height: 360px;
+    }
+    .hero-side {
+      display: grid;
+      grid-column: 1;
+      grid-row: 4;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      border-top: var(--grid-line);
+    }
+    .hero-side-top,
+    .hero-side-mid,
+    .hero-side-bottom {
+      grid-column: auto;
+      grid-row: auto;
+      border-bottom: 0;
+      border-right: var(--grid-line);
+    }
+    .hero-side-bottom {
+      border-right: 0;
+    }
+    .hero-side-block {
+      min-height: 100px;
+      justify-content: flex-start;
+    }
+    .hero-side-bottom .hero-side-block {
+      min-height: 100px;
+      flex: 1 1 auto;
+    }
+    .hero-side-cta {
+      border-top: var(--grid-line);
+    }
+  }
+
+  @media (max-width: 800px) {
+    .hero-bottom {
+      grid-template-columns: 1fr;
+    }
+    .hero-subhead-wrap {
+      border-right: 0;
+      border-bottom: var(--grid-line);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .hero-meta {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 16px;
+    }
+    .hero-tag {
+      text-align: left;
+    }
+    .hero-main {
+      padding: 32px 16px 28px;
+      min-height: 300px;
+    }
+    .hero-subhead-wrap {
+      padding: 22px 16px;
+    }
+    .hero-btn {
+      padding: 16px;
+    }
+    .hero-side {
+      grid-template-columns: 1fr;
+    }
+    .hero-side-top,
+    .hero-side-mid,
+    .hero-side-bottom {
+      border-right: 0;
+      border-bottom: var(--grid-line);
+    }
+    .hero-side-bottom {
+      border-bottom: 0;
+    }
+    .hero-side-block,
+    .hero-side-bottom .hero-side-block {
+      min-height: 88px;
+      padding: 16px;
+    }
+    .hero-side-value {
+      max-width: none;
+    }
+    .hero-side-cta {
+      padding: 16px;
+    }
+  }
+</style>

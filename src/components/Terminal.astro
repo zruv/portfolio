@@ -1,0 +1,965 @@
+---
+const quickCommands = [
+  "help",
+  "ls -a",
+  "cd /lab/secret",
+  "cat /logs/first-build.txt",
+  "sudo access --restricted",
+  "fx off",
+  "hc on",
+  "read on",
+  "goto signal",
+  "xray aerosense",
+  "dna",
+  "notebook",
+  "debug",
+  "reboot",
+  "top",
+];
+---
+
+<section
+  class="console section"
+  id="console"
+  aria-labelledby="console-heading"
+  data-scroll-section
+  data-slide="right"
+>
+  <div class="section-header">
+    <div class="section-header-left">
+      <p class="section-index label">08 / INTERACTIVE CONSOLE</p>
+      <h2 class="section-title" id="console-heading">ZRUV.SHELL</h2>
+      <span class="wire-label" data-wire-label aria-hidden="true">TTY</span>
+    </div>
+    <div class="section-header-right label">
+      <span class="section-note">TYPE `HELP` FOR COMMANDS</span>
+    </div>
+  </div>
+
+  <div class="console-window" data-reveal>
+    <div class="console-bar label">
+      <div class="console-bar-left">
+        <span class="console-mark" aria-hidden="true">■</span>
+        <span id="console-bar-path">ZRUV@ZRUV-001:/home/zruv</span>
+      </div>
+      <div class="console-bar-right" aria-hidden="true">[TTY0 / BAUD 115200]</div>
+    </div>
+
+    <div class="console-output label" id="console-output" role="log" aria-live="polite" aria-label="Terminal output">
+      <div class="console-line console-line-dim">ZRUV.SHELL v1.0 // READY</div>
+      <div class="console-line console-line-dim">TYPE `HELP` TO LIST COMMANDS · TAB AUTOCOMPLETE · ⌘K FOR COMMAND BAR</div>
+    </div>
+
+    <form class="console-form" id="console-form" autocomplete="off">
+      <label class="console-prompt label" id="console-prompt" for="console-input">zruv@zruv-001:/home/zruv$</label>
+      <input
+        class="console-input"
+        id="console-input"
+        type="text"
+        spellcheck="false"
+        autocomplete="off"
+        autocapitalize="off"
+        placeholder="help"
+        aria-label="Terminal command input"
+      />
+      <button class="console-submit label" type="submit">[RUN ↵]</button>
+    </form>
+
+    <div class="console-chips label" aria-label="Quick commands">
+      <span class="console-chips-label">QUICK:</span>
+      {quickCommands.map((cmd) => (
+        <button class="console-chip" type="button" data-quick-cmd={cmd}>
+          {cmd}
+        </button>
+      ))}
+    </div>
+  </div>
+</section>
+
+<script>
+  const output = document.getElementById("console-output");
+  const form = document.getElementById("console-form") as HTMLFormElement | null;
+  const input = document.getElementById("console-input") as HTMLInputElement | null;
+  const prompt = document.getElementById("console-prompt");
+  const barPath = document.getElementById("console-bar-path");
+
+  type FsEntry = { dir: boolean; lines?: string[]; hidden?: boolean };
+
+  const FS: Record<string, FsEntry> = {
+    "/": { dir: true },
+    "/home": { dir: true },
+    "/home/zruv": { dir: true },
+    "/home/zruv/README.md": {
+      dir: false,
+      lines: [
+        "ZRUV-001 // THE ENGINEERING INTERFACE",
+        "Hardware, firmware, RF, and minimal interfaces in one place.",
+        "Start with `cat notes.txt`, or explore /logs and /projects.",
+      ],
+    },
+    "/home/zruv/notes.txt": {
+      dir: false,
+      lines: [
+        "Keep the signal honest. Keep the interface quiet.",
+        "Everything on this machine is read-only telemetry.",
+        "Hint: not every directory shows up in a plain `ls`.",
+      ],
+    },
+    "/home/zruv/.hidden_hint": {
+      dir: false,
+      hidden: true,
+      lines: [
+        "Try `ls -a` — or `cd /lab/secret` if you already know the way.",
+        "`sudo access --restricted` prints a clearance readout.",
+      ],
+    },
+    "/home/zruv/.secrets": { dir: true, hidden: true },
+    "/home/zruv/.secrets/clearance.txt": {
+      dir: false,
+      hidden: true,
+      lines: [
+        "[ ACCESS DENIED: READ-ONLY TELEMETRY ]",
+        "No elevated privileges on this bench.",
+      ],
+    },
+    "/logs": { dir: true },
+    "/logs/first-build.txt": {
+      dir: false,
+      lines: [
+        "FIRST BUILD // BREADBOARD BRING-UP",
+        "Started with raw STM32 and ESP32 boards on a breadboard: jumper wires, a UART line that refused to stay quiet, and a clock tree that had to be configured before a single register made sense.",
+        "Lesson: verify power and clocks before blaming the firmware.",
+      ],
+    },
+    "/logs/lidar-sweep.log": {
+      dir: false,
+      lines: [
+        "LIDAR SWEEP // MECHANICAL ALIGNMENT",
+        "Paired an RPLIDAR C1 with a NEMA17 stepper motor, DRV8825 driver, and ESP32 controller to sweep vertical planes.",
+        "Microstep jitter smeared the point cloud until the sweep axis squared up and scan timestamps were matched to step timing.",
+      ],
+    },
+    "/logs/design-rules.txt": {
+      dir: false,
+      lines: [
+        "DESIGN RULES // ZRUV-001",
+        "Zero radius. Exposed 1px grids. Instant color inversion. Semantic tokens over hardcoded colors.",
+        "Motion communicates state, never decorates it. FX OFF leaves every pixel crisp, static, and reachable.",
+      ],
+    },
+    "/lab": { dir: true },
+    "/lab/secret": { dir: true, hidden: true },
+    "/lab/secret/manifest.txt": {
+      dir: false,
+      lines: [
+        "MANIFEST // ZRUV-001",
+        "THE ENGINEERING INTERFACE — Every interaction reveals something. Every animation communicates something. Every project demonstrates something.",
+        "Built to prove that engineering depth and visual clarity belong on the same bench.",
+      ],
+    },
+    "/lab/secret/radar-notes.txt": {
+      dir: false,
+      lines: [
+        "RADAR NOTES // FMCW INTUITION",
+        "Transmit a linear frequency chirp and compare the returning echo against the instantaneous transmit frequency; the beat frequency encodes round-trip delay, and Doppler shift carries velocity.",
+        "Passive sensing listens for illumination it did not create.",
+      ],
+    },
+    "/lab/secret/dotfiles.txt": {
+      dir: false,
+      lines: [
+        "DOTFILES // ZERO-BLOAT WORKFLOW",
+        "Arch Linux · Niri Wayland · JetBrains Mono · a plain terminal with no telemetry.",
+        "Configs stay legible, keyboard-first, and free of anything that costs a frame.",
+      ],
+    },
+    "/projects": { dir: true },
+    "/projects/ascend.md": {
+      dir: false,
+      lines: [
+        "ASCEND [AUTONOMY / IRoC-U 2026] — GPS-denied autonomous quadcopter. Jetson Orin Nano Super + Pixhawk 2.4.8 (ArduPilot) + optical flow + visual-inertial odometry. `xray ascend` · `goto work`",
+      ],
+    },
+    "/projects/lidar.md": {
+      dir: false,
+      lines: [
+        "DIY 2.5D LiDAR Mapper [HARDWARE / ROBOTICS] — RPLIDAR C1 + NEMA17 + DRV8825 + ESP32 sweeping vertical planes into ROS 2 and Open3D. `xray lidar` · `goto work`",
+      ],
+    },
+    "/projects/aerosense.md": {
+      dir: false,
+      lines: [
+        "AEROSENSE [EMBEDDED SENSING] — Pinned on the Active Bench. Register-level I2C / SPI / UART, bare-metal C/C++, and Zephyr RTOS for deterministic sensor bring-up. `xray aerosense` · `goto bench`",
+      ],
+    },
+    "/projects/waste-bin.md": {
+      dir: false,
+      lines: [
+        "Smart Waste Sorting Bin [IoT / EDGE AI] — ESP32, ESP32-CAM, HC-SR04, ESP-NOW, MQTT telemetry and a clean Next.js monitoring interface. `goto work`",
+      ],
+    },
+    "/projects/edge-vision.md": {
+      dir: false,
+      lines: [
+        "Edge Vision AI [EMBEDDED ML / UI] — Quantized EfficientDet-Lite4 inference with a clutter-free live telemetry dashboard. `goto work`",
+      ],
+    },
+    "/projects/rf-tools.md": {
+      dir: false,
+      lines: [
+        "RF & Hardware Security Prototypes [R&D / LAB] — ESP32 Bus Pirate debugging interface and ESP32-S3 HID keystroke injector for SPI/I2C/UART inspection. `goto signal`",
+      ],
+    },
+  };
+
+  const projectData: Record<string, string[]> = {
+    ascend: [
+      "01 — ASCEND [AUTONOMY / IRoC-U 2026]",
+      "GPS-denied autonomous quadcopter engineered for the IRoC-U 2026 robotics challenge (Team Drone Sentience, ID-10570).",
+      "Integrated an NVIDIA Jetson Orin Nano Super with a Pixhawk 2.4.8 (ArduPilot) flight controller, MTF-01 optical flow, and a global-shutter-configured SJCAM SJ4000 for visual-inertial odometry (VIO). Implemented SIFT/Siamese feature matching and ArUco-guided autonomous charging.",
+      "STACK: ArduPilot · MAVLink · ROS 2 · Computer Vision · Power & Avionics",
+    ],
+    lidar: [
+      "02 — DIY 2.5D LiDAR Mapper [HARDWARE / ROBOTICS]",
+      "Custom electromechanical 3D point-cloud reconstruction rig built from scratch.",
+      "Paired an RPLIDAR C1 with a NEMA17 stepper motor, DRV8825 driver, and ESP32 controller to sweep vertical planes. Streamed synchronized scan data into ROS 2 and Open3D for real-time 2.5D/3D spatial mapping.",
+      "STACK: ESP32 · Stepper Control · ROS 2 · Open3D · KiCad",
+    ],
+    waste: [
+      "03 — Smart Waste Sorting Bin [IoT / EDGE AI]",
+      "Automated vision-based classification system pairing low-power mesh networking with a live web dashboard.",
+      "Built around ESP32, ESP32-CAM, and HC-SR04 ultrasonic sensing using ESP-NOW and MQTT telemetry. Integrated the Gemini API for classification logic, surfaced through a clean React/Next.js monitoring interface.",
+      "STACK: ESP32-CAM · ESP-NOW · MQTT · Next.js · UI Design",
+    ],
+    edge: [
+      "04 — Edge Vision AI [EMBEDDED ML / UI]",
+      "Real-time edge object detection pipeline wrapped in a minimal live telemetry dashboard.",
+      "Deployed quantized EfficientDet-Lite4 models for low-latency inference and designed a clutter-free web dashboard for live stream monitoring and diagnostics.",
+      "STACK: EfficientDet-Lite4 · Edge Inference · Web UI",
+    ],
+    rf: [
+      "05 — RF & Hardware Security Prototypes [R&D / LAB]",
+      "Low-level protocol debugging and hardware interface tools.",
+      "Engineered an ESP32-based Bus Pirate debugging interface for inspecting SPI/I2C/UART buses and an ESP32-S3 HID keystroke injector for hardware security research and red-teaming exercises.",
+      "STACK: Bare-Metal C · I2C / SPI / UART · ESP32-S3",
+    ],
+  };
+
+  const targets: Record<string, string> = {
+    "01": "#zone-01",
+    "02": "#zone-02",
+    "03": "#zone-03",
+    "04": "#zone-04",
+    "05": "#zone-05",
+    "zone-01": "#zone-01",
+    "zone-02": "#zone-02",
+    "zone-03": "#zone-03",
+    "zone-04": "#zone-04",
+    "zone-05": "#zone-05",
+    work: "#work",
+    dna: "#dna",
+    notebook: "#notebook",
+    debug: "#debug",
+    experience: "#experience",
+    matrix: "#matrix",
+    signal: "#signal",
+    bench: "#bench",
+    log: "#log",
+    about: "#about",
+    contact: "#contact",
+    console: "#console",
+    recognition: "#recognition",
+  };
+
+  const COMMANDS = [
+    "help", "whoami", "pwd", "ls", "cd", "cat", "sudo", "skills",
+    "theme", "fx", "hc", "read", "intent", "reset", "goto",
+    "bench", "signal", "dna", "notebook", "debug", "xray", "top", "clear", "reboot",
+  ];
+
+  let cwd = "/home/zruv";
+  const history: string[] = [];
+  let historyIndex = -1;
+
+  const syncPrompt = () => {
+    if (prompt) prompt.textContent = `zruv@zruv-001:${cwd}$`;
+    if (barPath) barPath.textContent = `ZRUV@ZRUV-001:${cwd}`;
+  };
+  syncPrompt();
+
+  const append = (text: string, variant: "cmd" | "out" | "dim" | "err" = "out") => {
+    if (!output) return;
+    const line = document.createElement("div");
+    line.className = `console-line console-line-${variant}`;
+    line.textContent = text;
+    output.appendChild(line);
+    output.scrollTop = output.scrollHeight;
+  };
+
+  const resolvePath = (raw: string) => {
+    if (!raw || raw === "~" || raw === ".") return cwd;
+    const expanded = raw.startsWith("~") ? raw.replace(/^~/, "") : raw;
+    const full = expanded.startsWith("/") ? expanded : `${cwd}/${expanded}`;
+    const stack: string[] = [];
+    for (const part of full.split("/")) {
+      if (!part || part === ".") continue;
+      if (part === "..") stack.pop();
+      else stack.push(part);
+    }
+    return "/" + stack.join("/");
+  };
+
+  const childrenOf = (dir: string, showHidden: boolean): string[] => {
+    const prefix = dir === "/" ? "/" : `${dir}/`;
+    const names = new Set<string>();
+    for (const key of Object.keys(FS)) {
+      if (key === dir || !key.startsWith(prefix)) continue;
+      const seg = key.slice(prefix.length).split("/")[0];
+      if (!seg) continue;
+      const entry = FS[`${prefix}${seg}`];
+      if (!entry || (entry.hidden && !showHidden)) continue;
+      names.add(seg + (entry.dir ? "/" : ""));
+    }
+    return Array.from(names).sort((a, b) => {
+      const ad = a.endsWith("/");
+      const bd = b.endsWith("/");
+      if (ad !== bd) return ad ? -1 : 1;
+      return a.localeCompare(b);
+    });
+  };
+
+  const jumpTo = (selector: string) => {
+    const el = document.querySelector(selector);
+    if (!el) return false;
+    el.scrollIntoView({
+      behavior:
+        document.documentElement.getAttribute("data-motion") === "off"
+          ? "auto"
+          : "smooth",
+      block: "start",
+    });
+    window.history.pushState(null, "", selector);
+    append(`JUMP -> ${selector}`);
+    return true;
+  };
+
+  const runCommand = (raw: string) => {
+    const cmd = raw.trim();
+    if (!cmd) return;
+    history.push(cmd);
+    historyIndex = history.length;
+    append(`${prompt?.textContent || "zruv@zruv-001:/home/zruv$"} ${cmd}`, "cmd");
+
+    const parts = cmd.split(/\s+/);
+    const verb = parts[0].toLowerCase();
+    const rest = parts.slice(1);
+    const arg = rest.join(" ");
+
+    switch (verb) {
+      case "help":
+        append("COMMANDS:", "dim");
+        append("  help                              show this list");
+        append("  whoami                            identity & degree");
+        append("  pwd                               print working directory");
+        append("  ls [-a] [path]                    list directory · -a reveals hidden");
+        append("  cd <path|..|/>                    navigate virtual filesystem");
+        append("  cat <path|project>                read a file or project spec");
+        append("  sudo <command>                    request restricted clearance");
+        append("  ls projects                       index all 05 projects");
+        append("  cat ascend|lidar|waste|edge|rf    read project specs");
+        append("  skills                            core EC + design matrix");
+        append("  theme light|dark|blueprint|term   switch theme");
+        append("  fx on|off                         motion engine / low-power mode");
+        append("  hc on|off                         high-contrast mode (WCAG AAA)");
+        append("  read on|off                       simplified reading mode");
+        append("  intent default|embedded|design|rf adaptive view · reset view clears");
+        append("  goto 01..05|work|signal|bench|... jump to zone or section");
+        append("  bench | signal                    jump to Active Bench / Signal Lab");
+        append("  dna | notebook | debug            jump to DNA Map / Log / UART Fault Lab");
+        append("  notebook rtos|pcb|...             filter lab notebook by domain");
+        append("  xray aerosense|ascend|lidar       open interactive project X-Ray");
+        append("  reboot                            replay system diagnostics");
+        append("  top                               scroll back to top");
+        append("  clear                             clear console");
+        append("TAB AUTOCOMPLETE · ARROW KEYS FOR HISTORY · ESC CLEARS INPUT", "dim");
+        break;
+
+      case "whoami":
+        append("DHRUV PRATAP SINGH");
+        append("FINAL-YEAR ELECTRONICS AND COMMUNICATION ENGINEERING UNDERGRADUATE");
+        append("NEW DELHI, INDIA // CLASS OF 2027");
+        append("CORE EC · EMBEDDED SYSTEMS · RF/RADAR · MINIMAL UI DESIGN");
+        break;
+
+      case "pwd":
+        append(cwd);
+        break;
+
+      case "ls": {
+        if (arg === "projects") {
+          append("01 ASCEND");
+          append("02 DIY 2.5D LiDAR Mapper");
+          append("03 Smart Waste Sorting Bin");
+          append("04 Edge Vision AI");
+          append("05 RF & Hardware Security Prototypes");
+          append("TEXT CARDS: ls /projects", "dim");
+          break;
+        }
+        let showHidden = false;
+        let pathArg = "";
+        for (const token of rest) {
+          if (token.startsWith("-") && token.includes("a")) showHidden = true;
+          else pathArg = token;
+        }
+        const target = pathArg ? resolvePath(pathArg) : cwd;
+        const entry = FS[target];
+        if (!entry || !entry.dir) {
+          append(`ls: cannot access '${pathArg || target}': No such file or directory`, "err");
+          break;
+        }
+        const names = childrenOf(target, showHidden);
+        append(names.length ? names.join("   ") : "(empty directory)", "dim");
+        break;
+      }
+
+      case "cd": {
+        const target = !arg || arg === "~" ? "/home/zruv" : resolvePath(arg);
+        const entry = FS[target];
+        if (!entry || !entry.dir) {
+          append(`cd: ${arg || target}: No such directory`, "err");
+          break;
+        }
+        const prev = cwd;
+        cwd = target;
+        syncPrompt();
+        if (prev !== cwd) append(`CWD -> ${cwd}`, "dim");
+        break;
+      }
+
+      case "cat": {
+        const targetRaw = arg.trim();
+        if (!targetRaw) {
+          append("USAGE: cat <path|project>", "err");
+          break;
+        }
+        const short = projectData[targetRaw.toLowerCase()];
+        if (short) {
+          short.forEach((line) => append(line));
+          break;
+        }
+        const candidates = [resolvePath(targetRaw)];
+        if (!targetRaw.includes("/")) candidates.push(resolvePath(`/projects/${targetRaw}`));
+        let found = false;
+        for (const resolved of candidates) {
+          const entry = FS[resolved];
+          if (entry && !entry.dir && entry.lines) {
+            entry.lines.forEach((line) => append(line));
+            found = true;
+            break;
+          }
+          if (entry && entry.dir) {
+            append(`cat: ${targetRaw}: Is a directory`, "err");
+            found = true;
+            break;
+          }
+        }
+        if (!found) append(`cat: ${targetRaw}: No such file or directory`, "err");
+        break;
+      }
+
+      case "sudo": {
+        if (arg === "access --restricted" || arg === "access") {
+          append("[ ACCESS DENIED: READ-ONLY TELEMETRY ]", "err");
+          append("> hint: inspect 'ls -a' or follow '/lab/secret'", "dim");
+        } else {
+          append("zruv is not in the sudoers file. This incident will be logged to /dev/null.", "err");
+        }
+        break;
+      }
+
+      case "skills":
+        append("[A] HARDWARE & ANALOG: PCB Design (KiCad) · Analog & Digital Circuit Design · ADC Interfacing · LTspice & T-Spice · Verilog & VHDL · Verilator");
+        append("[B] RF, RADAR & COMMS: TI mmWave Radar · SDR · Passive Radar · Counter-UAS (C-UAS) · MQTT · ESP-NOW · MAVLink");
+        append("[C] EMBEDDED & AUTONOMY: Bare-Metal C/C++ · Register-level I2C / SPI / UART · Zephyr RTOS (Certified) · FreeRTOS · ROS 2 Humble · ArduPilot · Linux (Arch / Ubuntu)");
+        append("[D] DESIGN & INTERFACES: UI/UX Prototyping (Figma) · Minimal Design Systems · Visual Layouts (Canva) · Motion Graphics (After Effects, FFmpeg) · Web Frontends");
+        break;
+
+      case "theme": {
+        const map: Record<string, string> = {
+          light: "light",
+          dark: "dark",
+          blueprint: "blueprint",
+          term: "terminal",
+          terminal: "terminal",
+        };
+        const theme = map[arg];
+        if (theme) {
+          document.dispatchEvent(new CustomEvent("zruv:set-theme", { detail: theme }));
+          append(`THEME -> ${theme.toUpperCase()}`);
+        } else {
+          append("USAGE: theme light|dark|blueprint|terminal", "err");
+        }
+        break;
+      }
+
+      case "fx": {
+        if (arg === "on" || arg === "off") {
+          document.dispatchEvent(
+            new CustomEvent("zruv:set-motion", { detail: arg === "on" })
+          );
+          append(
+            arg === "on"
+              ? "> motion engine online — scroll-scrubbed choreography active"
+              : "> motion engine halted — low-power mode active"
+          );
+        } else {
+          const isOn = document.documentElement.getAttribute("data-motion") === "on";
+          append(`FX STATUS: ${isOn ? "ON" : "OFF"} · USAGE: fx on|off`);
+        }
+        break;
+      }
+
+      case "hc": {
+        if (arg === "on" || arg === "off") {
+          const high = arg === "on";
+          document.dispatchEvent(new CustomEvent<boolean>("zruv:set-contrast", { detail: high }));
+          append(high ? "> high-contrast mode enabled — pure black / white" : "> high-contrast mode disabled");
+        } else {
+          const high = document.documentElement.getAttribute("data-contrast") === "high";
+          append(`HC STATUS: ${high ? "ON" : "OFF"} · USAGE: hc on|off`);
+        }
+        break;
+      }
+
+      case "read": {
+        if (arg === "on" || arg === "off") {
+          const on = arg === "on";
+          document.dispatchEvent(new CustomEvent<boolean>("zruv:set-reading", { detail: on }));
+          append(on ? "> simplified reading mode enabled — motion halted, single column" : "> simplified reading mode disabled");
+        } else {
+          const on = document.documentElement.getAttribute("data-reading") === "on";
+          append(`READ STATUS: ${on ? "ON" : "OFF"} · USAGE: read on|off`);
+        }
+        break;
+      }
+
+      case "intent": {
+        const valid = ["default", "embedded", "design", "rf"];
+        if (valid.includes(arg)) {
+          document.dispatchEvent(new CustomEvent("zruv:set-intent", { detail: arg }));
+          append(`VIEW -> ${arg.toUpperCase()}`);
+        } else {
+          append("USAGE: intent default|embedded|design|rf", "err");
+        }
+        break;
+      }
+
+      case "reset": {
+        if (arg === "view") {
+          document.dispatchEvent(new CustomEvent("zruv:reset-intent"));
+          append("VIEW -> DEFAULT · ADAPTIVE HIGHLIGHTS CLEARED");
+        } else {
+          append("USAGE: reset view", "err");
+        }
+        break;
+      }
+
+      case "goto":
+      case "bench":
+      case "signal": {
+        const key = verb === "goto" ? arg : verb;
+        const selector = targets[key];
+        if (selector) {
+          if (!jumpTo(selector)) append(`JUMP -> ${selector}: TARGET NOT FOUND`, "err");
+        } else {
+          append("USAGE: goto 01..05|work|dna|notebook|debug|experience|matrix|signal|bench|log|about|contact", "err");
+        }
+        break;
+      }
+
+      case "dna":
+      case "notebook":
+      case "debug": {
+        if (verb === "notebook" && arg) {
+          document.dispatchEvent(new CustomEvent<string>("zruv:notebook-filter", { detail: arg.toUpperCase() }));
+        }
+        if (!jumpTo(targets[verb])) append(`JUMP -> ${targets[verb]}: TARGET NOT FOUND`, "err");
+        break;
+      }
+
+      case "xray": {
+        const aliases: Record<string, string> = {
+          aerosense: "aerosense",
+          aero: "aerosense",
+          "01": "aerosense",
+          bench: "aerosense",
+          ascend: "ascend",
+          "02": "ascend",
+          lidar: "lidar",
+          "2.5d": "lidar",
+          mapper: "lidar",
+        };
+        const project = aliases[arg.toLowerCase()];
+        if (!project) {
+          append("USAGE: xray aerosense|ascend|lidar", "err");
+          break;
+        }
+        document.dispatchEvent(new CustomEvent<string>("zruv:open-xray", { detail: project }));
+        append(`X-RAY -> ${project.toUpperCase()} · ESC TO CLOSE`);
+        break;
+      }
+
+      case "top":
+        window.scrollTo({
+          top: 0,
+          behavior:
+            document.documentElement.getAttribute("data-motion") === "off"
+              ? "auto"
+              : "smooth",
+        });
+        append("JUMP -> TOP");
+        break;
+
+      case "reboot": {
+        const bypass =
+          document.documentElement.getAttribute("data-motion") === "off" ||
+          document.documentElement.getAttribute("data-reading") === "on" ||
+          window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        if (bypass) {
+          append("> boot sequence bypassed — motion / reading mode active", "dim");
+        } else {
+          document.dispatchEvent(new CustomEvent("zruv:boot"));
+          append("> replaying system initialization — ZRUV-001");
+        }
+        break;
+      }
+
+      case "clear":
+        if (output) output.textContent = "";
+        break;
+
+      default:
+        append(`COMMAND NOT FOUND: ${verb} — type 'help'`, "err");
+    }
+  };
+
+  const completeInput = () => {
+    if (!input) return;
+    const value = input.value;
+    const cursor = input.selectionStart ?? value.length;
+    const before = value.slice(0, cursor);
+    const after = value.slice(cursor);
+    const parts = before.split(/\s+/);
+    const token = parts[parts.length - 1] || "";
+    const isFirst = parts.length <= 1;
+
+    let candidates: string[] = [];
+    if (isFirst) {
+      candidates = COMMANDS.filter((c) => c.startsWith(token.toLowerCase()));
+    } else {
+      const verb = parts[0].toLowerCase();
+      if (verb === "cd" || verb === "cat" || verb === "ls" || verb === "sudo" || verb === "xray") {
+        const pool = new Set<string>();
+        for (const [key, entry] of Object.entries(FS)) {
+          if (verb === "cd" && !entry.dir) continue;
+          if (verb === "cat" && entry.dir) continue;
+          pool.add(entry.dir && !key.endsWith("/") ? `${key}/` : key);
+        }
+        childrenOf(cwd, true).forEach((name) => pool.add(name));
+        if (verb === "cd") { pool.add(".."); pool.add("."); pool.add("/"); }
+        if (verb === "cat") Object.keys(projectData).forEach((k) => pool.add(k));
+        if (verb === "xray") ["aerosense", "ascend", "lidar"].forEach((k) => pool.add(k));
+        candidates = Array.from(pool).filter((c) =>
+          c.toLowerCase().startsWith(token.toLowerCase())
+        );
+      }
+    }
+
+    if (!candidates.length) return false; // leave Tab free for keyboard navigation
+
+    let replacement = candidates[0];
+    if (candidates.length > 1) {
+      let common = candidates[0];
+      for (const c of candidates.slice(1)) {
+        let i = 0;
+        while (i < common.length && i < c.length && common[i] === c[i]) i += 1;
+        common = common.slice(0, i);
+      }
+      replacement = common.length > token.length ? common : token;
+      append(candidates.slice(0, 12).join("   "), "dim");
+    }
+    if (replacement.length > token.length || candidates.length === 1) {
+      const suffix = candidates.length === 1 ? " " : "";
+      const head = before.slice(0, before.length - token.length);
+      input.value = head + replacement + suffix + after;
+      const nextCursor = head.length + replacement.length + suffix.length;
+      input.setSelectionRange(nextCursor, nextCursor);
+    }
+    return true;
+  };
+
+  form?.addEventListener("submit", (e) => {
+    e.preventDefault();
+    if (!input) return;
+    runCommand(input.value);
+    input.value = "";
+  });
+
+  input?.addEventListener("keydown", (e) => {
+    if (e.key === "Tab") {
+      if (completeInput()) e.preventDefault();
+      return;
+    }
+    if (e.key === "Escape" && input.value) {
+      e.preventDefault();
+      input.value = "";
+      return;
+    }
+    if (e.key === "ArrowUp" && history.length > 0) {
+      e.preventDefault();
+      historyIndex = Math.max(0, historyIndex - 1);
+      input.value = history[historyIndex] || "";
+    } else if (e.key === "ArrowDown" && history.length > 0) {
+      e.preventDefault();
+      historyIndex = Math.min(history.length, historyIndex + 1);
+      input.value = history[historyIndex] || "";
+    }
+  });
+
+  document.querySelectorAll<HTMLElement>("[data-quick-cmd]").forEach((chip) => {
+    chip.addEventListener("click", () => {
+      const cmd = chip.dataset.quickCmd || "";
+      runCommand(cmd);
+      input?.focus();
+    });
+  });
+</script>
+
+<style>
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 28px 24px;
+    border-bottom: var(--grid-line);
+  }
+
+  .section-index {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .section-header-right {
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .console-window {
+    position: relative;
+    border-bottom: var(--grid-line);
+    background: var(--bg);
+    min-width: 0;
+  }
+
+  .console-window::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 2px;
+    background: var(--accent);
+    transform-origin: left center;
+    transform: scaleX(var(--scan-p, 0));
+    pointer-events: none;
+  }
+
+  .console-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 12px 20px;
+    border-bottom: var(--grid-line);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+  }
+
+  .console-bar-left {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .console-mark {
+    color: var(--accent);
+    font-size: 0.7rem;
+  }
+
+  .console-bar-right {
+    color: var(--muted);
+    font-size: 0.62rem;
+  }
+
+  .console-output {
+    padding: 20px;
+    min-height: 220px;
+    max-height: 380px;
+    overflow: auto;
+    font-size: 0.72rem;
+    line-height: 1.85;
+    letter-spacing: 0.02em;
+    text-transform: none;
+    overflow-wrap: anywhere;
+    border-bottom: var(--grid-line);
+  }
+
+  .console-line {
+    margin: 0 0 4px;
+    color: var(--fg);
+    white-space: pre-wrap;
+  }
+
+  .console-line-cmd {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .console-line-dim {
+    color: var(--muted);
+  }
+
+  .console-line-err {
+    color: var(--accent);
+  }
+
+  .console-form {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+    padding: 0 20px;
+    min-height: 60px;
+    border-bottom: var(--grid-line);
+  }
+
+  .console-prompt {
+    font-size: 0.72rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+
+  .console-input {
+    width: 100%;
+    min-width: 0;
+    height: 60px;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--fg);
+  }
+
+  .console-input:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  .console-input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .console-submit {
+    font-size: 0.66rem;
+    color: var(--accent);
+    white-space: nowrap;
+    padding: 8px 0;
+  }
+
+  .console-submit:hover {
+    background: var(--inv-bg);
+    color: var(--inv-fg);
+  }
+
+  .console-chips {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 14px 20px;
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+  }
+
+  .console-chips-label {
+    color: var(--muted);
+  }
+
+  .console-chip {
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.04em;
+    color: var(--fg);
+    text-transform: none;
+    transition: none;
+  }
+
+  .console-chip:hover {
+    background: var(--inv-bg);
+    color: var(--inv-fg);
+    border-color: var(--inv-border);
+  }
+
+  @media (max-width: 720px) {
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px 16px;
+    }
+    .console-bar,
+    .console-output,
+    .console-form,
+    .console-chips {
+      padding-left: 16px;
+      padding-right: 16px;
+    }
+    .console-bar-right {
+      display: none;
+    }
+    .console-prompt {
+      font-size: 0.62rem;
+    }
+    .console-form {
+      grid-template-columns: minmax(0, 1fr) auto;
+      gap: 8px;
+    }
+    .console-prompt {
+      grid-column: 1 / -1;
+      padding-top: 10px;
+      white-space: normal;
+      overflow-wrap: anywhere;
+    }
+    .console-input {
+      height: 48px;
+    }
+    .console-submit {
+      font-size: 0.6rem;
+    }
+  }
+</style>

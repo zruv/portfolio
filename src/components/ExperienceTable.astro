@@ -1,0 +1,264 @@
+---
+const rows = [
+  {
+    period: "2027.01 — UPCOMING",
+    role: "NOC Intern",
+    org: "Pine Labs · Noida",
+    scope: "Accepted 6-month Network Operations Center internship focused on high-availability infrastructure, telemetry, and live incident response.",
+  },
+  {
+    period: "2026.06 — PRESENT",
+    role: "Research Intern — UAV / C-UAS / RF Systems",
+    org: "Delhi, India",
+    scope: "Conducting research on autonomous Unmanned Aerial Vehicles (UAVs), Counter-UAS architectures, and passive radar systems; executed hybrid drone design and RF-focused prototyping.",
+  },
+  {
+    period: "PRIOR",
+    role: "Embedded & Core EC Training",
+    org: "Power Distribution & Electrical Systems",
+    scope: "Completed hands-on training in embedded and core electronics engineering domains alongside industrial exposure in power distribution and electrical systems.",
+  },
+];
+---
+
+<section
+  class="experience section"
+  id="experience"
+  aria-labelledby="experience-heading"
+  data-scroll-section
+  data-slide="left"
+>
+  <div class="section-header" data-reveal>
+    <div class="section-header-left">
+      <p class="section-index label">03 / EXPERIENCE &amp; RESEARCH LOG</p>
+      <h2 class="section-title" id="experience-heading">FIELD RECORD</h2>
+      <span class="wire-label" data-wire-label aria-hidden="true">FIELD</span>
+    </div>
+    <div class="section-header-right label">
+      <span class="section-note">CHRONOLOGICAL / VERIFIED</span>
+    </div>
+  </div>
+
+  <div class="exp-table" role="table" aria-label="Experience and research timeline">
+    <div class="exp-row exp-row-head" role="row">
+      <div class="exp-cell exp-cell-period label" role="columnheader">PERIOD</div>
+      <div class="exp-cell exp-cell-role label" role="columnheader">ROLE &amp; ORGANIZATION</div>
+      <div class="exp-cell exp-cell-scope label" role="columnheader">SCOPE &amp; IMPACT</div>
+    </div>
+
+    {rows.map((row) => (
+      <div class="exp-row" role="row" data-reveal>
+        <div class="exp-cell exp-cell-period" role="cell">
+          <span class="exp-period">{row.period}</span>
+        </div>
+        <div class="exp-cell exp-cell-role" role="cell">
+          <p class="exp-role">{row.role}</p>
+          <p class="exp-org">{row.org}</p>
+        </div>
+        <div class="exp-cell exp-cell-scope" role="cell">
+          <p class="exp-scope">{row.scope}</p>
+        </div>
+      </div>
+    ))}
+  </div>
+</section>
+
+<style>
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 28px 24px;
+    border-bottom: var(--grid-line);
+  }
+
+  .section-index {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .section-header-right {
+    display: flex;
+    align-items: flex-end;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .exp-table {
+    width: 100%;
+  }
+
+  .exp-row {
+    position: relative;
+    display: grid;
+    grid-template-columns: 280px minmax(0, 420px) minmax(0, 1fr);
+    border-bottom: var(--grid-line);
+    align-items: stretch;
+  }
+
+  .exp-row:not(.exp-row-head)::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -1px;
+    height: 1px;
+    background: var(--accent);
+    transform-origin: left center;
+    transform: scaleX(
+      clamp(0, calc(var(--sec-enter, 1) - var(--row-idx, 0) * 0.14), 1)
+    );
+    pointer-events: none;
+  }
+
+  .exp-row:nth-child(2) { --row-idx: 0; }
+  .exp-row:nth-child(3) { --row-idx: 1; }
+  .exp-row:nth-child(4) { --row-idx: 2; }
+
+  .exp-row:last-child {
+    border-bottom: 0;
+  }
+
+  .exp-row-head {
+    background: var(--bg);
+  }
+
+  .exp-cell {
+    padding: 20px 24px;
+    border-right: var(--grid-line);
+    min-width: 0;
+  }
+
+  .exp-cell:last-child {
+    border-right: 0;
+  }
+
+  .exp-row-head .exp-cell {
+    font-size: 0.68rem;
+    color: var(--muted);
+    letter-spacing: 0.1em;
+    padding-top: 14px;
+    padding-bottom: 14px;
+  }
+
+  .exp-period {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.6;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg);
+    white-space: nowrap;
+    transform: translate3d(
+      calc((1 - var(--sec-enter, 1)) * -18px),
+      0,
+      0
+    );
+  }
+
+  .exp-role {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    line-height: 1.25;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+  }
+
+  .exp-org {
+    margin: 10px 0 0;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    line-height: 1.7;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--muted);
+    transform: translate3d(
+      calc((1 - var(--sec-enter, 1)) * 18px),
+      0,
+      0
+    );
+  }
+
+  .exp-scope {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.75;
+    color: var(--fg);
+    max-width: 68ch;
+  }
+
+  /* subtle row hover without breaking brutalist rules */
+  .exp-row:not(.exp-row-head):hover {
+    background: rgba(var(--grid-rgb), 0.05);
+  }
+
+  @media (max-width: 1100px) {
+    .exp-row {
+      grid-template-columns: 220px minmax(0, 1fr);
+      grid-template-areas:
+        "period role"
+        "period scope";
+    }
+    .exp-cell-period {
+      grid-area: period;
+    }
+    .exp-cell-role {
+      grid-area: role;
+      border-right: 0;
+      border-bottom: var(--grid-line);
+    }
+    .exp-cell-scope {
+      grid-area: scope;
+      border-right: 0;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px 16px;
+    }
+    .exp-row,
+    .exp-row-head {
+      grid-template-columns: 1fr;
+      grid-template-areas: none;
+    }
+    .exp-row-head {
+      display: none;
+    }
+    .exp-cell {
+      padding: 16px;
+      border-right: 0;
+      border-bottom: var(--grid-line);
+    }
+    .exp-cell:last-child {
+      border-bottom: 0;
+    }
+    .exp-cell-period {
+      padding-bottom: 10px;
+    }
+    .exp-cell-role {
+      padding-top: 0;
+    }
+    .exp-period {
+      white-space: normal;
+    }
+  }
+</style>

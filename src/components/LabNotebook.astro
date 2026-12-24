@@ -1,0 +1,491 @@
+---
+type Domain = "RTOS" | "ROBOTICS" | "PCB" | "RF" | "DESIGN";
+type Status = "RESOLVED" | "VERIFIED" | "ACTIVE" | "NOTE";
+
+type Entry = {
+  timestamp: string;
+  rev: string;
+  domain: Domain;
+  title: string;
+  observation: string;
+  status: Status;
+  cause: string;
+  takeaway: string;
+};
+
+const entries: Entry[] = [
+  {
+    timestamp: "2026-12",
+    rev: "REV 04",
+    domain: "PCB",
+    title: "AEROSENSE 4-layer stackup",
+    observation:
+      "Kept L2 as a solid unbroken ground reference plane under STM32G431 and ICM-42688-P SPI lines to minimize return-path inductance.",
+    status: "ACTIVE",
+    cause:
+      "Splitting the return plane under high-edge-rate SPI clocks forces return current around slots, raising loop inductance and ringing.",
+    takeaway:
+      "Route L1 signals over continuous L2 GND; isolate 3.3V digital and analog rails on L3 with local L4 decoupling.",
+  },
+  {
+    timestamp: "2026-11",
+    rev: "REV 03",
+    domain: "RTOS",
+    title: "Zephyr scheduling deadline fix",
+    observation:
+      "Control thread hit 40 ms deadline misses during concurrent maintenance load; reprioritizing control to 3 and maintenance to 7 cleared jitter verified via babeltrace2 CTF traces.",
+    status: "RESOLVED",
+    cause:
+      "Equal-priority maintenance work preempted the control loop on the same tick boundary, stretching worst-case latency past the 40 ms budget.",
+    takeaway:
+      "Separate hard-real-time control from best-effort maintenance by priority and confirm with CTF trace histograms, not wall-clock logs.",
+  },
+  {
+    timestamp: "2026-11",
+    rev: "REV 02",
+    domain: "RTOS",
+    title: "Twister test runner pickling fault",
+    observation:
+      "Hit a select.epoll pickling failure when running west twister unit tests on native_sim; patched cleanly using fork start method inside sitecustomize.py.",
+    status: "RESOLVED",
+    cause:
+      "The default spawn multiprocessing start method attempted to serialize an unpicklable select.epoll object into child test processes.",
+    takeaway:
+      "Force the fork start method for native_sim test runners so file descriptors are inherited instead of pickled.",
+  },
+  {
+    timestamp: "2026-11",
+    rev: "REV 01",
+    domain: "RTOS",
+    title: "Synchronization benchmark",
+    observation:
+      "Compared unprotected counters vs mutex and atomic_t paths, plus polling vs event-driven wake-ups to verify deterministic overhead.",
+    status: "VERIFIED",
+    cause:
+      "Critical-section cost and wake-up latency are workload-dependent; assumptions about 'cheap' atomics break down under contention.",
+    takeaway:
+      "Measure worst-case cycles on target hardware before committing to mutex, atomic_t, or event-driven wake-up primitives.",
+  },
+  {
+    timestamp: "2026-10",
+    rev: "REV 02",
+    domain: "ROBOTICS",
+    title: "2.5D LiDAR mechanical alignment",
+    observation:
+      "Synchronized RPLIDAR C1 scan frames with NEMA17 + DRV8825 microstep angles to prevent skew in Open3D point clouds.",
+    status: "VERIFIED",
+    cause:
+      "Free-running scan capture and stepper index pulses drifted relative to each other, shearing adjacent vertical slices in the assembled cloud.",
+    takeaway:
+      "Gate scan frame capture on the stepper index pulse and stamp every plane with its calibrated microstep angle.",
+  },
+  {
+    timestamp: "2026-09",
+    rev: "REV 01",
+    domain: "DESIGN",
+    title: "Zero-radius design contract",
+    observation:
+      "Eliminated rounded corners, drop shadows, and blurs; enforced semantic CSS variables so Light, Dark, Blueprint, and Terminal stay visually consistent.",
+    status: "ACTIVE",
+    cause:
+      "Decorative surfaces obscured grid structure and made theme swaps drift from a single predictable visual contract.",
+    takeaway:
+      "One token layer (--bg, --fg, --accent, --border) plus exposed 1px gridlines keeps all four themes legible and identical in structure.",
+  },
+];
+
+const filters: { id: string; label: string }[] = [
+  { id: "ALL", label: "[ ALL ]" },
+  { id: "RTOS", label: "[ RTOS ]" },
+  { id: "ROBOTICS", label: "[ ROBOTICS ]" },
+  { id: "PCB", label: "[ PCB ]" },
+  { id: "RF", label: "[ RF ]" },
+  { id: "DESIGN", label: "[ DESIGN ]" },
+];
+---
+
+<section
+  class="notebook section"
+  id="notebook"
+  aria-labelledby="notebook-heading"
+  data-scroll-section
+  data-slide="right"
+>
+  <div class="section-header">
+    <div class="section-header-left">
+      <p class="section-index label">07.B / DIGITAL LAB NOTEBOOK</p>
+      <h2 class="section-title" id="notebook-heading">ENGINEERING LOG</h2>
+      <span class="wire-label" data-wire-label aria-hidden="true">LOG</span>
+    </div>
+    <div class="section-header-right label">
+      <span class="section-count">[{String(entries.length).padStart(2, "0")} ENTRIES]</span>
+      <span class="section-note">OBSERVATIONS · FAILURES · FIXES</span>
+    </div>
+  </div>
+
+  <div class="notebook-filters label" role="group" aria-label="Filter notebook by domain">
+    {filters.map((filter, i) => (
+      <button
+        class="notebook-tab label"
+        type="button"
+        data-notebook-filter={filter.id}
+        aria-pressed={i === 0 ? "true" : "false"}
+        aria-current={i === 0 ? "true" : undefined}
+      >{filter.label}</button>
+    ))}
+    <span class="notebook-filter-count label" data-notebook-count aria-live="polite">
+      [{String(entries.length).padStart(2, "0")} / {String(entries.length).padStart(2, "0")}]
+    </span>
+  </div>
+
+  <div class="notebook-list" data-notebook-list>
+    {entries.map((entry) => (
+      <details class="notebook-row" data-domain={entry.domain}>
+        <summary class="notebook-summary">
+          <span class="notebook-ruled label" aria-hidden="true"></span>
+          <span class="notebook-cols">
+            <span class="notebook-time label">{entry.timestamp}</span>
+            <span class="notebook-rev label">{entry.rev}</span>
+            <span class="notebook-domain label" data-domain-tag={entry.domain}>[{entry.domain}]</span>
+            <span class="notebook-obs">
+              <strong class="notebook-title">{entry.title}:</strong> {entry.observation}
+            </span>
+            <span class="notebook-status label" data-status={entry.status}>[ {entry.status} ]</span>
+          </span>
+        </summary>
+        <div class="notebook-note">
+          <p class="notebook-note-line"><span class="label notebook-note-key">ROOT CAUSE //</span> {entry.cause}</p>
+          <p class="notebook-note-line"><span class="label notebook-note-key">TAKEAWAY //</span> {entry.takeaway}</p>
+        </div>
+      </details>
+    ))}
+  </div>
+  <p class="notebook-empty label" data-notebook-empty hidden>[ NO MATCHING ENTRIES ]</p>
+</section>
+
+<script>
+  const nb = document.getElementById("notebook");
+  if (nb) {
+    const buttons = Array.from(nb.querySelectorAll<HTMLElement>("[data-notebook-filter]"));
+    const rows = Array.from(nb.querySelectorAll<HTMLElement>(".notebook-row"));
+    const count = nb.querySelector<HTMLElement>("[data-notebook-count]");
+    const empty = nb.querySelector<HTMLElement>("[data-notebook-empty]");
+    let active = "ALL";
+
+    const apply = (domain: string) => {
+      active = domain;
+      let shown = 0;
+      rows.forEach((row) => {
+        const match = domain === "ALL" || row.dataset.domain === domain;
+        row.hidden = !match;
+        if (match) shown++;
+      });
+      buttons.forEach((btn) => {
+        const on = btn.dataset.notebookFilter === domain;
+        btn.setAttribute("aria-pressed", on ? "true" : "false");
+        if (on) btn.setAttribute("aria-current", "true");
+        else btn.removeAttribute("aria-current");
+      });
+      if (count) count.textContent = `[${String(shown).padStart(2, "0")} / ${String(rows.length).padStart(2, "0")}]`;
+      if (empty) empty.hidden = shown > 0;
+    };
+
+    buttons.forEach((btn) => {
+      btn.addEventListener("click", () => apply(btn.dataset.notebookFilter || "ALL"));
+    });
+
+    const tabStrip = nb.querySelector<HTMLElement>(".notebook-filters");
+    tabStrip?.addEventListener("keydown", (e) => {
+      if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+      const idx = buttons.indexOf(document.activeElement as HTMLElement);
+      if (idx < 0) return;
+      e.preventDefault();
+      const next = buttons[(idx + (e.key === "ArrowRight" ? 1 : buttons.length - 1)) % buttons.length];
+      next.focus();
+      apply(next.dataset.notebookFilter || "ALL");
+    });
+
+    // Allow external commands (e.g. Terminal `notebook rtos`) to preselect a domain.
+    document.addEventListener("zruv:notebook-filter", (e) => {
+      const domain = String((e as CustomEvent<string>).detail || "ALL").toUpperCase();
+      apply(buttons.some((b) => b.dataset.notebookFilter === domain) ? domain : "ALL");
+    });
+
+    apply(active);
+  }
+</script>
+
+<style>
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 28px 24px;
+    border-bottom: var(--grid-line);
+  }
+
+  .section-index {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .section-header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .notebook-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0;
+    border-bottom: var(--grid-line);
+    min-width: 0;
+  }
+
+  .notebook-tab {
+    padding: 12px 16px;
+    border: 0;
+    border-right: var(--grid-line);
+    background: transparent;
+    color: var(--fg);
+    font-size: 0.64rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: none;
+  }
+
+  .notebook-tab:hover,
+  .notebook-tab[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .notebook-filter-count {
+    margin-left: auto;
+    padding: 12px 16px;
+    font-size: 0.62rem;
+    color: var(--muted);
+  }
+
+  .notebook-list {
+    min-width: 0;
+  }
+
+  .notebook-row {
+    border-bottom: var(--grid-line);
+    min-width: 0;
+  }
+
+  .notebook-row[hidden] {
+    display: none !important;
+  }
+
+  .notebook-summary {
+    display: block;
+    padding: 14px 24px 14px 0;
+    cursor: pointer;
+    list-style: none;
+    min-width: 0;
+  }
+
+  .notebook-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .notebook-ruled {
+    display: block;
+    height: 4px;
+    margin-bottom: 12px;
+    background: var(--grid-line);
+    border-top: var(--grid-line);
+    opacity: 0.35;
+  }
+
+  .notebook-cols {
+    display: grid;
+    grid-template-columns: 88px 76px 108px minmax(0, 1fr) 112px;
+    align-items: start;
+    gap: 12px;
+    font-size: 0.72rem;
+    line-height: 1.55;
+    min-width: 0;
+  }
+
+  .notebook-time,
+  .notebook-rev,
+  .notebook-domain,
+  .notebook-status {
+    font-size: 0.62rem;
+    letter-spacing: 0.06em;
+    white-space: nowrap;
+  }
+
+  .notebook-time {
+    color: var(--muted);
+  }
+
+  .notebook-rev {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .notebook-domain {
+    color: var(--fg);
+    font-weight: 700;
+  }
+
+  .notebook-domain[data-domain-tag="RTOS"] { color: var(--accent); }
+  .notebook-domain[data-domain-tag="ROBOTICS"] { color: var(--fg); }
+  .notebook-domain[data-domain-tag="PCB"] { color: var(--accent); }
+  .notebook-domain[data-domain-tag="RF"] { color: var(--fg); }
+  .notebook-domain[data-domain-tag="DESIGN"] { color: var(--muted); }
+
+  .notebook-obs {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .notebook-title {
+    font-weight: 700;
+  }
+
+  .notebook-status {
+    justify-self: end;
+    padding: 2px 6px;
+    border: 1px solid var(--border);
+    color: var(--fg);
+    background: var(--bg);
+  }
+
+  .notebook-status[data-status="ACTIVE"],
+  .notebook-status[data-status="RESOLVED"] {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .notebook-note {
+    display: grid;
+    gap: 6px;
+    padding: 10px 24px 16px 24px;
+    border-top: var(--grid-line);
+    margin: 0 0 0 24px;
+    border-left: 2px solid var(--accent);
+    font-size: 0.7rem;
+    line-height: 1.65;
+    min-width: 0;
+  }
+
+  .notebook-note-line {
+    margin: 0;
+    max-width: 82ch;
+    overflow-wrap: anywhere;
+  }
+
+  .notebook-note-key {
+    color: var(--accent);
+    font-size: 0.62rem;
+    font-weight: 700;
+  }
+
+  .notebook-empty {
+    padding: 18px 24px;
+    margin: 0;
+    border-bottom: var(--grid-line);
+    color: var(--accent);
+    font-size: 0.68rem;
+  }
+
+  .notebook-empty[hidden] {
+    display: none;
+  }
+
+  html[data-contrast="high"] .notebook-tab,
+  html[data-contrast="high"] .notebook-status {
+    border-width: 2px;
+  }
+
+  html[data-reading="on"] .notebook-cols {
+    grid-template-columns: 1fr;
+    gap: 6px;
+  }
+
+  html[data-reading="on"] .notebook-status {
+    justify-self: start;
+  }
+
+  html[data-reading="on"] .notebook-note-line {
+    max-width: 68ch;
+    margin-left: 0;
+    margin-right: 0;
+  }
+
+  html:not(.js-motion) .notebook-filters {
+    display: none;
+  }
+
+  @media (max-width: 900px) {
+    .notebook-cols {
+      grid-template-columns: 76px 72px 96px minmax(0, 1fr);
+    }
+    .notebook-status {
+      grid-column: 1 / -1;
+      justify-self: start;
+    }
+  }
+
+  @media (max-width: 767px) {
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px 16px;
+    }
+    .section-header-right {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .notebook-tab {
+      padding: 10px 12px;
+      font-size: 0.6rem;
+    }
+    .notebook-filter-count {
+      padding: 10px 12px;
+    }
+    .notebook-summary {
+      padding: 14px 16px 14px 0;
+    }
+    .notebook-cols {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 6px;
+    }
+    .notebook-status {
+      grid-column: auto;
+    }
+    .notebook-note {
+      margin-left: 16px;
+      padding: 10px 16px 14px;
+    }
+    .notebook-empty {
+      padding: 16px;
+    }
+  }
+</style>

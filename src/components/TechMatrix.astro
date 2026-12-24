@@ -1,0 +1,336 @@
+---
+const groups = [
+  {
+    id: "A",
+    title: "HARDWARE & ANALOG",
+    items: [
+      "PCB Design (KiCad)",
+      "Analog & Digital Circuit Design",
+      "ADC Interfacing",
+      "LTspice & T-Spice",
+      "Verilog & VHDL",
+      "Verilator",
+    ],
+  },
+  {
+    id: "B",
+    title: "RF, RADAR & COMMS",
+    items: [
+      "TI mmWave Radar",
+      "SDR (Software Defined Radio)",
+      "Passive Radar",
+      "Counter-UAS (C-UAS)",
+      "MQTT",
+      "ESP-NOW",
+      "MAVLink",
+    ],
+  },
+  {
+    id: "C",
+    title: "EMBEDDED & AUTONOMY",
+    items: [
+      "Bare-Metal C/C++",
+      "Register-level I2C / SPI / UART",
+      "Zephyr RTOS (Certified)",
+      "FreeRTOS",
+      "ROS 2 Humble",
+      "ArduPilot",
+      "Linux (Arch / Ubuntu)",
+    ],
+  },
+  {
+    id: "D",
+    title: "DESIGN & INTERFACES",
+    items: [
+      "UI/UX Prototyping (Figma)",
+      "Minimal Design Systems",
+      "Visual Layouts (Canva)",
+      "Motion Graphics (After Effects, FFmpeg)",
+      "Web Frontends",
+    ],
+  },
+];
+---
+
+<div id="matrix" class="section-anchor" aria-hidden="true"></div>
+<section
+  class="matrix section"
+  id="lab"
+  aria-labelledby="matrix-heading"
+  data-scroll-section
+  data-slide="right"
+>
+  <div class="section-header" data-reveal>
+    <div class="section-header-left">
+      <p class="section-index label">04 / TECHNICAL MATRIX</p>
+      <h2 class="section-title" id="matrix-heading">CORE EC + DESIGN</h2>
+      <span class="wire-label" data-wire-label aria-hidden="true">MATRIX</span>
+    </div>
+    <div class="section-header-right label">
+      <span class="section-note">CAPABILITY MAP / 04 DOMAINS</span>
+    </div>
+  </div>
+
+  <div class="matrix-grid">
+    {groups.map((group) => (
+      <article class="matrix-cell" aria-labelledby={`matrix-${group.id}`} data-group={group.id} data-reveal>
+        <span class="cad-cross cad-tl" aria-hidden="true">+</span>
+        <span class="cad-cross cad-tr" aria-hidden="true">+</span>
+        <span class="cad-cross cad-bl" aria-hidden="true">+</span>
+        <span class="cad-cross cad-br" aria-hidden="true">+</span>
+        <div class="matrix-cell-top">
+          <p class="matrix-id label">[{group.id}]</p>
+          <span class="matrix-count label">{String(group.items.length).padStart(2, "0")} ITEMS</span>
+        </div>
+        <h3 class="matrix-title" id={`matrix-${group.id}`}>{group.title}</h3>
+        <div class="matrix-bar label" aria-hidden="true">
+          {Array.from({ length: 5 }, (_, i) =>
+            i < Math.min(5, group.items.length - 1) ? (
+              <span class="matrix-seg" style={`--seg-i:${i}`}>▮</span>
+            ) : (
+              <span class="matrix-seg matrix-seg-empty">▯</span>
+            )
+          )}
+        </div>
+        <ul class="matrix-list">
+          {group.items.map((item) => {
+            const trigger =
+              item.startsWith("Zephyr RTOS") || item === "FreeRTOS"
+                ? "embedded"
+                : item.startsWith("UI/UX") || item === "Minimal Design Systems"
+                  ? "design"
+                  : undefined;
+            const Tag = trigger ? "button" : "span";
+            return (
+              <li class="matrix-item">
+                <span class="matrix-item-marker" aria-hidden="true">+</span>
+                <Tag
+                  type={trigger ? "button" : undefined}
+                  class="matrix-item-text"
+                  data-intent-trigger={trigger}
+                  data-intent-mark={trigger === "design" ? "design" : undefined}
+                >{item}</Tag>
+              </li>
+            );
+          })}
+        </ul>
+      </article>
+    ))}
+  </div>
+</section>
+
+<style>
+  .section-anchor {
+    display: block;
+    height: 0;
+    width: 0;
+    overflow: hidden;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 28px 24px;
+    border-bottom: var(--grid-line);
+  }
+
+  .section-index {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .section-header-right {
+    display: flex;
+    align-items: flex-end;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .matrix-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .matrix-cell {
+    position: relative;
+    overflow-x: clip;
+    padding: 28px 24px;
+    border-right: var(--grid-line);
+    border-bottom: var(--grid-line);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    background: var(--bg);
+    transition: background-color 120ms linear, color 120ms linear;
+  }
+
+  .cad-cross {
+    position: absolute;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+    line-height: 1;
+    color: var(--accent);
+    pointer-events: none;
+    transform: translate3d(
+      calc((1 - var(--sec-enter, 1)) * var(--cx, 0px)),
+      calc((1 - var(--sec-enter, 1)) * var(--cy, 0px)),
+      0
+    );
+  }
+
+  .cad-tl { top: 8px; left: 8px; --cx: 40px; --cy: 32px; }
+  .cad-tr { top: 8px; right: 8px; --cx: -40px; --cy: 32px; }
+  .cad-bl { bottom: 8px; left: 8px; --cx: 40px; --cy: -32px; }
+  .cad-br { bottom: 8px; right: 8px; --cx: -40px; --cy: -32px; }
+
+  .matrix-bar {
+    display: flex;
+    gap: 6px;
+    font-size: 0.8rem;
+    line-height: 1;
+  }
+
+  .matrix-seg {
+    color: var(--accent);
+    opacity: clamp(0, calc((var(--sec-enter, 1) - var(--seg-i, 0) * 0.12) * 6), 1);
+  }
+
+  .matrix-seg-empty {
+    color: var(--muted);
+    opacity: 1;
+  }
+
+  .matrix-cell:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .matrix-cell:nth-child(3),
+  .matrix-cell:nth-child(4) {
+    border-bottom: 0;
+  }
+
+  .matrix-cell:hover {
+    background: var(--inv-bg);
+    color: var(--inv-fg);
+  }
+
+  .matrix-cell-top {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 16px;
+  }
+
+  .matrix-id {
+    margin: 0;
+    font-size: 0.82rem;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+
+  .matrix-count {
+    font-size: 0.64rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .matrix-cell:hover .matrix-count {
+    color: var(--inv-muted);
+  }
+
+  .matrix-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    max-width: 12ch;
+  }
+
+  .matrix-list {
+    list-style: none;
+    margin: 8px 0 0;
+    padding: 0;
+    display: grid;
+    gap: 12px;
+  }
+
+  .matrix-item {
+    display: grid;
+    grid-template-columns: 14px minmax(0, 1fr);
+    align-items: start;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    line-height: 1.7;
+    letter-spacing: 0.01em;
+    color: var(--fg);
+  }
+
+  .matrix-cell:hover .matrix-item {
+    color: var(--inv-muted);
+  }
+
+  .matrix-item-marker {
+    color: var(--accent);
+    line-height: 1.7;
+  }
+
+  .matrix-item-text {
+    min-width: 0;
+    text-align: left;
+  }
+
+  .matrix-item-text[data-intent-trigger] {
+    cursor: pointer;
+  }
+
+  .matrix-item-text[data-intent-trigger]:hover {
+    color: var(--accent);
+  }
+
+  @media (max-width: 900px) {
+    .matrix-grid {
+      grid-template-columns: 1fr;
+    }
+    .matrix-cell {
+      border-right: 0;
+    }
+    .matrix-cell:nth-child(3) {
+      border-bottom: var(--grid-line);
+    }
+    .matrix-cell:last-child {
+      border-bottom: 0;
+    }
+    .matrix-title {
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px 16px;
+    }
+    .matrix-cell {
+      padding: 22px 16px;
+    }
+  }
+</style>

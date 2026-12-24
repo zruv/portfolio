@@ -1,0 +1,149 @@
+---
+// Mounted in BaseLayout; visibility + percentage are owned by a single passive listener.
+---
+
+<button
+  class="scroll-to-top label"
+  id="scroll-to-top"
+  type="button"
+  aria-label="Scroll to top"
+>
+  <span class="stt-full" aria-hidden="true">[ ↑ TOP ]</span>
+  <span class="stt-compact" aria-hidden="true">[ ↑ ]</span>
+  <span class="stt-pct" id="scroll-to-top-pct" aria-hidden="true">↑ 0%</span>
+</button>
+
+<script>
+  const btn = document.getElementById("scroll-to-top") as HTMLButtonElement | null;
+  const pctEl = document.getElementById("scroll-to-top-pct");
+  if (btn) {
+    let maxScroll = 1;
+    let lastPct = -1;
+    let lastVisible = false;
+    let refreshTimer = 0;
+
+    const refreshMax = () => {
+      maxScroll = Math.max(
+        1,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      update();
+    };
+
+    const update = () => {
+      const y = window.scrollY;
+      const pct = Math.min(100, Math.max(0, Math.round((y / maxScroll) * 100)));
+      const visible = y > 360;
+      if (visible !== lastVisible) {
+        lastVisible = visible;
+        btn.classList.toggle("is-visible", visible);
+      }
+      if (pct !== lastPct) {
+        lastPct = pct;
+        if (pctEl) pctEl.textContent = `↑ ${pct}%`;
+      }
+    };
+
+    refreshMax();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", refreshMax, { passive: true });
+
+    const frame = document.querySelector(".site-frame");
+    if (frame && typeof ResizeObserver !== "undefined") {
+      const ro = new ResizeObserver(() => {
+        window.clearTimeout(refreshTimer);
+        refreshTimer = window.setTimeout(refreshMax, 120);
+      });
+      ro.observe(frame);
+    }
+
+    btn.addEventListener("click", () => {
+      window.scrollTo({
+        top: 0,
+        behavior:
+          document.documentElement.getAttribute("data-motion") === "on"
+            ? "smooth"
+            : "auto",
+      });
+    });
+  }
+</script>
+
+<style>
+  .scroll-to-top {
+    position: fixed;
+    bottom: 1.25rem;
+    right: 1.25rem;
+    z-index: 40;
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 12px;
+    border: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1;
+    white-space: nowrap;
+    box-shadow: none;
+    cursor: pointer;
+    opacity: 0;
+    transform: translate3d(0, 8px, 0);
+    pointer-events: none;
+    transition:
+      opacity 120ms linear,
+      transform 120ms linear;
+  }
+
+  .scroll-to-top:hover,
+  .scroll-to-top:focus-visible {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+
+  .scroll-to-top.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+    pointer-events: auto;
+  }
+
+  .stt-compact {
+    display: none;
+  }
+
+  .stt-pct {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .scroll-to-top:hover .stt-pct,
+  .scroll-to-top:focus-visible .stt-pct {
+    color: var(--on-accent);
+  }
+
+  /* Clear the 26px desktop Vernier scroll rail */
+  @media (min-width: 1024px) {
+    .scroll-to-top {
+      right: calc(1.25rem + 34px);
+    }
+  }
+
+  @media (max-width: 639px) {
+    .scroll-to-top {
+      padding: 9px 10px;
+      font-size: 0.64rem;
+    }
+    .stt-full,
+    .stt-pct {
+      display: none;
+    }
+    .stt-compact {
+      display: inline;
+    }
+  }
+</style>

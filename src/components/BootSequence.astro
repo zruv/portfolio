@@ -1,0 +1,294 @@
+---
+const steps = [
+  "Loading interface",
+  "Mounting project archive",
+  "Initializing signal lab",
+  "Loading telemetry",
+  "Establishing connection",
+];
+---
+
+<div
+  class="boot-overlay"
+  id="boot-sequence"
+  role="dialog"
+  aria-modal="true"
+  aria-labelledby="boot-title"
+  aria-describedby="boot-status"
+  tabindex="-1"
+>
+  <div class="boot-dialog">
+    <div class="boot-bar label">
+      <span>ZRUV-001 / POST</span>
+      <button class="boot-btn" type="button" data-boot-skip>[ SKIP / ESC ]</button>
+    </div>
+
+    <div class="boot-body label">
+      <p class="boot-title" id="boot-title">ZRUV.DEV / SYSTEM INITIALIZATION — ZRUV-001</p>
+      <div class="boot-lines">
+        {steps.map((step) => (
+          <div class="boot-line" data-boot-step hidden>
+            <span class="boot-ok">[ OK ]</span>
+            <span>{step}</span>
+          </div>
+        ))}
+        <div class="boot-ready" data-boot-ready hidden>SYSTEM READY.</div>
+      </div>
+    </div>
+
+    <div class="boot-actions">
+      <span class="boot-status label" id="boot-status" aria-live="polite">DIAGNOSTICS IN PROGRESS</span>
+      <button class="boot-btn" type="button" data-boot-skip>[ ENTER PORTFOLIO ]</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SEEN_KEY = "zruv-boot-seen";
+  const root = document.documentElement;
+  const overlay = document.getElementById("boot-sequence");
+  const steps = Array.from(document.querySelectorAll<HTMLElement>("[data-boot-step]"));
+  const ready = document.querySelector<HTMLElement>("[data-boot-ready]");
+  const status = document.getElementById("boot-status");
+  const skipButtons = Array.from(document.querySelectorAll<HTMLElement>("[data-boot-skip]"));
+
+  let active = false;
+  let timers: number[] = [];
+
+  const clearTimers = () => {
+    timers.forEach((t) => window.clearTimeout(t));
+    timers = [];
+  };
+
+  const canPlay = () =>
+    root.getAttribute("data-motion") !== "off" &&
+    root.getAttribute("data-reading") !== "on" &&
+    !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const markSeen = () => {
+    try {
+      localStorage.setItem(SEEN_KEY, "1");
+    } catch {
+      /* storage unavailable */
+    }
+  };
+
+  const close = () => {
+    if (!active) return;
+    active = false;
+    clearTimers();
+    root.classList.remove("boot-pending");
+    root.removeAttribute("data-boot-active");
+    markSeen();
+
+    const main = document.getElementById("main-content");
+    if (main) {
+      main.setAttribute("tabindex", "-1");
+      main.focus({ preventScroll: true });
+    }
+  };
+
+  const start = () => {
+    if (!overlay || !canPlay()) return;
+    clearTimers();
+    active = true;
+    markSeen();
+    root.classList.add("boot-pending");
+    root.setAttribute("data-boot-active", "true");
+
+    steps.forEach((el) => { el.hidden = true; });
+    if (ready) ready.hidden = true;
+    if (status) status.textContent = "DIAGNOSTICS IN PROGRESS";
+
+    skipButtons[0]?.focus({ preventScroll: true });
+
+    // Brisk POST cadence: ~1.55s from first step to auto-dismiss.
+    steps.forEach((el, i) => {
+      timers.push(window.setTimeout(() => {
+        if (!active) return;
+        el.hidden = false;
+      }, 180 + i * 220));
+    });
+
+    timers.push(window.setTimeout(() => {
+      if (!active) return;
+      if (ready) ready.hidden = false;
+      if (status) status.textContent = "SYSTEM READY";
+    }, 1280));
+
+    timers.push(window.setTimeout(close, 1580));
+  };
+
+  skipButtons.forEach((btn) => btn.addEventListener("click", close));
+
+  document.addEventListener("keydown", (e) => {
+    if (!active) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      close();
+      return;
+    }
+    if (e.key === "Tab" && skipButtons.length) {
+      e.preventDefault();
+      const idx = skipButtons.indexOf(document.activeElement as HTMLElement);
+      const next = e.shiftKey
+        ? (idx <= 0 ? skipButtons.length - 1 : idx - 1)
+        : (idx + 1) % skipButtons.length;
+      skipButtons[next]?.focus();
+    }
+  });
+
+  // Replay trigger from Terminal `reboot` and CommandBar
+  document.addEventListener("zruv:boot", start);
+
+  // Hard kill switch / reading mode immediately dismisses the overlay
+  document.addEventListener("zruv:motion", (e) => {
+    if (!(e as CustomEvent<boolean>).detail && active) close();
+  });
+  document.addEventListener("zruv:set-reading", (e) => {
+    if ((e as CustomEvent<boolean>).detail && active) close();
+  });
+
+  // Activated by the inline head script only on an eligible first visit
+  if (root.classList.contains("boot-pending")) start();
+</script>
+
+<style>
+  .boot-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 2000;
+    background: var(--bg);
+    color: var(--fg);
+    overflow-x: clip;
+  }
+
+  :global(html.boot-pending) .boot-overlay {
+    display: flex;
+    visibility: visible;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+
+  :global(html[data-motion="off"]) .boot-overlay,
+  :global(html[data-reading="on"]) .boot-overlay {
+    display: none !important;
+  }
+
+  .boot-dialog {
+    width: 100%;
+    max-width: min(760px, 100%);
+    border: var(--grid-line);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+  }
+
+  .boot-bar,
+  .boot-actions {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 12px 18px;
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+
+  .boot-bar {
+    border-bottom: var(--grid-line);
+  }
+
+  .boot-actions {
+    border-top: var(--grid-line);
+  }
+
+  .boot-body {
+    padding: 24px 18px;
+    font-size: 0.72rem;
+    letter-spacing: 0.04em;
+  }
+
+  .boot-title {
+    margin: 0 0 20px;
+    font-size: 0.76rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--fg);
+    overflow-wrap: anywhere;
+  }
+
+  .boot-lines {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    min-height: 190px;
+  }
+
+  .boot-line {
+    display: flex;
+    gap: 10px;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .boot-line > span {
+    min-width: 0;
+  }
+
+  .boot-line[hidden],
+  .boot-ready[hidden] {
+    display: none;
+  }
+
+  .boot-ok,
+  .boot-ready,
+  .boot-status {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .boot-ready {
+    margin-top: 10px;
+  }
+
+  .boot-status {
+    font-size: 0.62rem;
+  }
+
+  .boot-btn {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    color: var(--fg);
+    transition: none;
+  }
+
+  .boot-btn:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+
+  :global(html[data-contrast="high"]) .boot-btn {
+    border-width: 2px;
+  }
+
+  @media (max-width: 720px) {
+    .boot-bar,
+    .boot-actions {
+      padding: 12px 14px;
+    }
+    .boot-body {
+      padding: 20px 14px;
+    }
+    .boot-lines {
+      min-height: 210px;
+    }
+  }
+</style>

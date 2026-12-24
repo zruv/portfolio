@@ -1,0 +1,324 @@
+---
+import ProjectXRay from "./ProjectXRay.astro";
+
+const layers = [
+  {
+    id: "L1",
+    name: "SIGNAL / RF",
+    detail: "TI mmWave Radar · SDR (Software Defined Radio) · Passive Radar · Counter-UAS (C-UAS)",
+  },
+  {
+    id: "L2",
+    name: "DIGITAL / LOGIC",
+    detail: "Verilog & VHDL · Verilator · Analog & Digital Circuit Design · ADC Interfacing",
+  },
+  {
+    id: "L3",
+    name: "POWER / AVIONICS",
+    detail: "PCB Design (KiCad) · LTspice & T-Spice · Power & Avionics",
+  },
+  {
+    id: "L4",
+    name: "FIRMWARE / CONTROL",
+    detail: "Bare-Metal C/C++ · Register-level I2C / SPI / UART · Zephyr RTOS (Certified) · FreeRTOS · ROS 2 Humble · ArduPilot",
+  },
+];
+---
+
+<section
+  class="bench section"
+  id="bench"
+  aria-labelledby="bench-heading"
+  data-scroll-section
+  data-slide="left"
+>
+  <div class="section-header">
+    <div class="section-header-left">
+      <p class="section-index label">06 / ON THE BENCH</p>
+      <h2 class="section-title" id="bench-heading">ACTIVE BENCH</h2>
+      <span class="wire-label" data-wire-label aria-hidden="true">BENCH</span>
+    </div>
+    <div class="section-header-right label">
+      <span class="section-note">4-LAYER STACKUP / L1–L4</span>
+      <div class="bench-header-actions">
+        <button
+          class="bench-pin"
+          type="button"
+          data-intent-badge="embedded"
+          data-intent-trigger="embedded"
+          aria-label="Highlight embedded view for AEROSENSE"
+        >[ AEROSENSE ]</button>
+        <a class="bench-pin" href="#xray-aerosense" aria-label="Jump to AEROSENSE project X-Ray">[ X-RAY ↓ ]</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="bench-buttons label" role="group" aria-label="PCB layer selection">
+    {layers.map((layer, i) => (
+      <button
+        class="bench-btn"
+        type="button"
+        data-bench-btn={layer.id}
+        aria-pressed={i === 0 ? "true" : "false"}
+      >
+        {layer.id}
+      </button>
+    ))}
+  </div>
+
+  <div class="bench-stack">
+    {layers.map((layer, i) => (
+      <article
+        class="bench-card"
+        data-bench-card={layer.id}
+        aria-labelledby={`bench-${layer.id}`}
+      >
+        <div class="bench-card-top label">
+          <span class="bench-layer">{layer.id}</span>
+          <span class="bench-mark" aria-hidden="true">[ PCB / {layer.id} ]</span>
+        </div>
+        <h3 class="bench-title" id={`bench-${layer.id}`}>{layer.name}</h3>
+        <p class="bench-detail label">{layer.detail}</p>
+      </article>
+    ))}
+  </div>
+
+  <ProjectXRay project="aerosense" />
+</section>
+
+<script>
+  const buttons = Array.from(document.querySelectorAll<HTMLElement>("[data-bench-btn]"));
+  const cards = Array.from(document.querySelectorAll<HTMLElement>("[data-bench-card]"));
+
+  const selectLayer = (id: string) => {
+    buttons.forEach((btn) => {
+      const active = btn.dataset.benchBtn === id;
+      btn.classList.toggle("is-active", active);
+      btn.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    cards.forEach((card) => {
+      card.classList.toggle("is-active", card.dataset.benchCard === id);
+    });
+  };
+
+  buttons.forEach((btn) => {
+    btn.addEventListener("click", () => selectLayer(btn.dataset.benchBtn || "L1"));
+  });
+
+  selectLayer("L1");
+</script>
+
+<style>
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 28px 24px;
+    border-bottom: var(--grid-line);
+  }
+
+  .section-index {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .section-header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    font-size: 0.68rem;
+    color: var(--muted);
+  }
+
+  .bench-header-actions {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  .bench-pin {
+    padding: 4px 8px;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+    color: var(--fg);
+  }
+
+  .bench-pin:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+
+  .bench-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    border-bottom: var(--grid-line);
+  }
+
+  .bench-btn {
+    padding: 12px 20px;
+    border-right: var(--grid-line);
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    transition: none;
+  }
+
+  .bench-btn:last-child {
+    border-right: 0;
+  }
+
+  .bench-btn:hover,
+  .bench-btn.is-active {
+    background: var(--inv-bg);
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .bench-stack {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .bench-card {
+    position: relative;
+    padding: 26px 24px;
+    border-right: var(--grid-line);
+    border-bottom: var(--grid-line);
+    background: var(--bg);
+    color: var(--fg);
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    transform: perspective(1000px)
+      translate3d(
+        0,
+        calc(var(--sec-offset, 0) * var(--fan-y, 0px)),
+        calc(var(--sec-offset, 0) * -28px)
+      );
+    transition: none;
+  }
+
+  .bench-card:nth-child(1) { --fan-y: -22px; }
+  .bench-card:nth-child(2) { --fan-y: -8px; }
+  .bench-card:nth-child(3) { --fan-y: 8px; }
+  .bench-card:nth-child(4) { --fan-y: 22px; }
+
+  .bench-card:nth-child(2n) {
+    border-right: 0;
+  }
+
+  .bench-card:nth-child(3),
+  .bench-card:nth-child(4) {
+    border-bottom: 0;
+  }
+
+  .bench-card:hover,
+  .bench-card.is-active {
+    background: var(--inv-bg);
+    color: var(--inv-fg);
+  }
+
+  .bench-card-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 16px;
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+  }
+
+  .bench-layer {
+    font-size: 0.86rem;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .bench-mark {
+    color: var(--muted);
+  }
+
+  .bench-card:hover .bench-mark,
+  .bench-card.is-active .bench-mark {
+    color: var(--inv-muted);
+  }
+
+  .bench-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.2rem, 2.2vw, 1.8rem);
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+  }
+
+  .bench-detail {
+    margin: auto 0 0;
+    font-size: 0.64rem;
+    line-height: 1.8;
+    letter-spacing: 0.04em;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+  }
+
+  .bench-card:hover .bench-detail,
+  .bench-card.is-active .bench-detail {
+    color: var(--inv-muted);
+  }
+
+  @media (max-width: 900px) {
+    .bench-stack {
+      grid-template-columns: 1fr;
+    }
+    .bench-card {
+      border-right: 0;
+      border-bottom: var(--grid-line);
+    }
+    .bench-card:nth-child(3) {
+      border-bottom: var(--grid-line);
+    }
+    .bench-card:last-child {
+      border-bottom: 0;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px 16px;
+    }
+    .section-header-right {
+      align-items: flex-start;
+    }
+    .bench-header-actions {
+      justify-content: flex-start;
+    }
+    .bench-btn {
+      padding: 12px 10px;
+    }
+    .bench-card {
+      padding: 22px 16px;
+    }
+  }
+</style>

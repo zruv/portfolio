@@ -1,0 +1,809 @@
+---
+type Node = {
+  id: string;
+  label: string;
+  col: 0 | 1 | 2;
+  row: number;
+  role: string;
+  target?: string;
+  xray?: "aerosense" | "ascend" | "lidar";
+  intent?: "embedded" | "design" | "rf";
+};
+
+const W = 960;
+const H = 560;
+const COLS = [
+  { x: 16, w: 236, h: 44, centers: [88, 188, 288, 388, 488], title: "DISCIPLINES" },
+  { x: 362, w: 236, h: 42, centers: [56, 111, 166, 221, 276, 331, 386, 441, 496], title: "CORE TECH" },
+  { x: 708, w: 236, h: 48, centers: [88, 168, 248, 328, 408, 488], title: "PROJECTS" },
+];
+
+const disciplines: Node[] = [
+  { id: "d-embedded", label: "Embedded & RTOS", col: 0, row: 0, role: "Deterministic firmware & task scheduling", intent: "embedded" },
+  { id: "d-robotics", label: "Robotics & Autonomy", col: 0, row: 1, role: "GPS-denied navigation & vehicle control", intent: "embedded" },
+  { id: "d-rf", label: "RF & Sensing", col: 0, row: 2, role: "Radar, SDR & low-level RF instrumentation", intent: "rf" },
+  { id: "d-pcb", label: "PCB & Hardware", col: 0, row: 3, role: "4-layer layout, power rails & analog front ends", intent: "embedded" },
+  { id: "d-design", label: "Design & Web", col: 0, row: 4, role: "Minimal interfaces & diagnostic dashboards", intent: "design" },
+];
+
+const techs: Node[] = [
+  { id: "t-stm32", label: "STM32", col: 1, row: 0, role: "Bare-metal MCU · SPI / I2C / SWD sensor bring-up", intent: "embedded" },
+  { id: "t-esp32", label: "ESP32", col: 1, row: 1, role: "Wireless control · ESP-NOW / UART telemetry", intent: "embedded" },
+  { id: "t-zephyr", label: "Zephyr RTOS", col: 1, row: 2, role: "Priority scheduling · CTF trace verification", intent: "embedded" },
+  { id: "t-ros2", label: "ROS 2", col: 1, row: 3, role: "Perception, telemetry & point-cloud middleware", intent: "embedded" },
+  { id: "t-kicad", label: "KiCad / LTspice", col: 1, row: 4, role: "4-layer stackup · regulator transient simulation", intent: "embedded" },
+  { id: "t-hdl", label: "Verilog / VHDL", col: 1, row: 5, role: "Digital logic · Verilator simulation", intent: "rf" },
+  { id: "t-cv", label: "Computer Vision", col: 1, row: 6, role: "SIFT / Siamese matching · ArUco pose guidance", intent: "embedded" },
+  { id: "t-sdr", label: "FMCW / SDR", col: 1, row: 7, role: "Chirp beat-frequency analysis · passive RF", intent: "rf" },
+  { id: "t-figma", label: "Figma / UI", col: 1, row: 8, role: "Zero-radius design systems · live dashboards", intent: "design" },
+];
+
+const projects: Node[] = [
+  { id: "p-ascend", label: "ASCEND", col: 2, row: 0, role: "GPS-denied autonomous quadcopter", target: "#work", xray: "ascend", intent: "embedded" },
+  { id: "p-aerosense", label: "AEROSENSE", col: 2, row: 1, role: "4-layer STM32G431 sensing PCB", target: "#bench", xray: "aerosense", intent: "embedded" },
+  { id: "p-lidar", label: "DIY 2.5D LiDAR", col: 2, row: 2, role: "Electromechanical point-cloud rig", target: "#work", xray: "lidar", intent: "embedded" },
+  { id: "p-waste", label: "Smart Waste Bin", col: 2, row: 3, role: "Vision classification + mesh telemetry", target: "#work", intent: "design" },
+  { id: "p-edge", label: "Edge Vision AI", col: 2, row: 4, role: "Quantized inference + telemetry UI", target: "#work", intent: "design" },
+  { id: "p-rf", label: "RF Security Tools", col: 2, row: 5, role: "Bus debugging + HID injection tooling", target: "#work", intent: "rf" },
+];
+
+const nodes = [...disciplines, ...techs, ...projects];
+const byId = new Map(nodes.map((n) => [n.id, n]));
+
+const edgePairs: [string, string][] = [
+  ["d-embedded", "t-stm32"], ["d-embedded", "t-esp32"], ["d-embedded", "t-zephyr"], ["d-embedded", "t-hdl"],
+  ["d-robotics", "t-ros2"], ["d-robotics", "t-cv"], ["d-robotics", "t-esp32"],
+  ["d-rf", "t-sdr"], ["d-rf", "t-stm32"], ["d-rf", "t-hdl"],
+  ["d-pcb", "t-kicad"], ["d-pcb", "t-stm32"], ["d-pcb", "t-esp32"], ["d-pcb", "t-hdl"],
+  ["d-design", "t-figma"], ["d-design", "t-esp32"],
+
+  ["t-stm32", "p-aerosense"], ["t-stm32", "p-lidar"],
+  ["t-esp32", "p-waste"], ["t-esp32", "p-lidar"], ["t-esp32", "p-rf"],
+  ["t-zephyr", "p-aerosense"], ["t-zephyr", "p-waste"],
+  ["t-ros2", "p-ascend"], ["t-ros2", "p-lidar"],
+  ["t-kicad", "p-aerosense"], ["t-kicad", "p-lidar"], ["t-kicad", "p-rf"],
+  ["t-hdl", "p-aerosense"], ["t-hdl", "p-rf"],
+  ["t-cv", "p-ascend"], ["t-cv", "p-edge"], ["t-cv", "p-waste"],
+  ["t-sdr", "p-rf"],
+  ["t-figma", "p-waste"], ["t-figma", "p-edge"],
+];
+
+const gutterCounts = [0, 0];
+const edges = edgePairs.map(([from, to]) => {
+  const a = byId.get(from)!;
+  const b = byId.get(to)!;
+  const gutter = b.col === 1 ? 0 : 1;
+  const idx = gutterCounts[gutter]++;
+  const channel = (gutter === 0 ? 280 : 626) + (idx % 4) * 12;
+  const x1 = COLS[a.col].x + COLS[a.col].w;
+  const x2 = COLS[b.col].x;
+  const y1 = COLS[a.col].centers[a.row];
+  const y2 = COLS[b.col].centers[b.row];
+  return {
+    id: `${from}|${to}`,
+    d: `M${x1} ${y1} H${channel} V${y2} H${x2}`,
+  };
+});
+
+const pct = (v: number, total: number) => `${((v / total) * 100).toFixed(4)}%`;
+
+const nodeStyle = (node: Node) => {
+  const col = COLS[node.col];
+  const top = col.centers[node.row] - col.h / 2;
+  return `left:${pct(col.x, W)};top:${pct(top, H)};width:${pct(col.w, W)};height:${pct(col.h, H)};`;
+};
+
+const disciplinesForTech = (techId: string) =>
+  edgePairs.filter(([, to]) => to === techId).map(([from]) => byId.get(from)!.label);
+const projectsForTech = (techId: string) =>
+  edgePairs.filter(([from]) => from === techId).map(([, to]) => byId.get(to)!.label);
+---
+
+<section
+  class="dna section"
+  id="dna"
+  aria-labelledby="dna-heading"
+  data-scroll-section
+  data-slide="left"
+>
+  <div class="section-header">
+    <div class="section-header-left">
+      <p class="section-index label">02.B / ENGINEERING DNA</p>
+      <h2 class="section-title" id="dna-heading">TECHNOLOGY GRAPH</h2>
+      <span class="wire-label" data-wire-label aria-hidden="true">DNA</span>
+    </div>
+    <div class="section-header-right label">
+      <span class="section-count">[{String(nodes.length).padStart(2, "0")} NODES / {String(edges.length).padStart(2, "0")} LINKS]</span>
+      <span class="section-note">SELECT A NODE TO TRACE ITS PATH</span>
+    </div>
+  </div>
+
+  <!-- DESKTOP / TABLET: orthogonal SVG graph -->
+  <div class="dna-desktop">
+    <div class="dna-stage">
+      <div class="dna-col-heads label" aria-hidden="true">
+        {COLS.map((col, i) => (
+          <span style={`left:${pct(col.x, W)};width:${pct(col.w, W)};`}>[ {col.title} ]</span>
+        ))}
+      </div>
+
+      <svg
+        class="dna-edges"
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        aria-hidden="true"
+      >
+        {edges.map((edge) => (
+          <path class="dna-edge" d={edge.d} data-dna-edge={edge.id} vector-effect="non-scaling-stroke" />
+        ))}
+      </svg>
+
+      {nodes.map((node) => (
+        <button
+          class="dna-node label"
+          type="button"
+          style={nodeStyle(node)}
+          data-dna-node={node.id}
+          data-dna-label={node.label}
+          data-dna-role={node.role}
+          data-dna-target={node.target || ""}
+          data-dna-xray={node.xray || ""}
+          data-column={node.col}
+          data-intent-mark={node.intent || undefined}
+          aria-pressed="false"
+          aria-label={`${node.label} — ${node.role}. Show connected engineering nodes.`}
+        >{node.label}</button>
+      ))}
+    </div>
+  </div>
+
+  <!-- MOBILE <768px: filterable node-chip matrix -->
+  <div class="dna-mobile" role="group" aria-label="Engineering DNA node filter">
+    {[
+      { col: 0 as const, title: COLS[0].title, items: disciplines },
+      { col: 1 as const, title: COLS[1].title, items: techs },
+      { col: 2 as const, title: COLS[2].title, items: projects },
+    ].map((group, idx) => (
+      <div class="dna-mobile-group" data-group-index={idx}>
+        <p class="dna-mobile-title label">[ {group.title} ]</p>
+        <div class="dna-mobile-chips">
+          {group.items.map((node) => (
+            <button
+              class="dna-chip label"
+              type="button"
+              data-dna-node={node.id}
+              data-dna-label={node.label}
+              data-dna-role={node.role}
+              data-dna-target={node.target || ""}
+              data-dna-xray={node.xray || ""}
+              data-column={node.col}
+              data-intent-mark={node.intent || undefined}
+              aria-pressed="false"
+              aria-label={`${node.label} — show connected nodes`}
+            >{node.label}</button>
+          ))}
+        </div>
+      </div>
+    ))}
+  </div>
+
+  <!-- READING MODE / NO-JS: plain semantic tech-to-project table -->
+  <div class="dna-reading">
+    <table class="dna-table">
+      <caption class="sr-only">Core technology to discipline and project mapping</caption>
+      <thead>
+        <tr class="label">
+          <th scope="col">CORE TECH</th>
+          <th scope="col">ROLE</th>
+          <th scope="col">DISCIPLINES</th>
+          <th scope="col">PROJECTS</th>
+        </tr>
+      </thead>
+      <tbody>
+        {techs.map((tech) => (
+          <tr>
+            <th scope="row" class="label">{tech.label}</th>
+            <td>{tech.role}</td>
+            <td class="label">{disciplinesForTech(tech.id).join(" · ")}</td>
+            <td class="label">{projectsForTech(tech.id).join(" · ")}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="dna-toolbar label" role="group" aria-label="Graph controls">
+    <span class="dna-toolbar-hint">CLICK NODE TO ISOLATE · CLICK AGAIN OR ESC TO RESET</span>
+    <button class="dna-clear-btn label" type="button" data-dna-clear aria-pressed="false">[ CLEAR ]</button>
+  </div>
+
+  <div class="dna-readout label" data-dna-readout aria-live="polite">
+    <div class="dna-readout-head">
+      <span class="dna-readout-code">DNA / READY</span>
+      <span class="dna-readout-title">SELECT A NODE TO TRACE ITS ENGINEERING PATH</span>
+    </div>
+    <p class="dna-readout-body" data-dna-readout-body>
+      {String(nodes.length).padStart(2, "0")} NODES · {String(edges.length).padStart(2, "0")} ORTHOGONAL LINKS · DISCIPLINES → CORE TECH → PROJECTS
+    </p>
+    <div class="dna-readout-links" data-dna-readout-links></div>
+  </div>
+</section>
+
+<script>
+  const dnaSection = document.getElementById("dna");
+  if (dnaSection) {
+    const nodes = Array.from(dnaSection.querySelectorAll<HTMLElement>("[data-dna-node]"));
+    const edges = Array.from(dnaSection.querySelectorAll<SVGPathElement>("[data-dna-edge]"));
+    const clearBtn = dnaSection.querySelector<HTMLElement>("[data-dna-clear]");
+    const codeEl = dnaSection.querySelector<HTMLElement>(".dna-readout-code");
+    const titleEl = dnaSection.querySelector<HTMLElement>(".dna-readout-title");
+    const bodyEl = dnaSection.querySelector<HTMLElement>("[data-dna-readout-body]");
+    const linksEl = dnaSection.querySelector<HTMLElement>("[data-dna-readout-links]");
+
+    const adjacency = new Map<string, Set<string>>();
+    const add = (a: string, b: string) => {
+      if (!adjacency.has(a)) adjacency.set(a, new Set());
+      if (!adjacency.has(b)) adjacency.set(b, new Set());
+      adjacency.get(a)!.add(b);
+      adjacency.get(b)!.add(a);
+    };
+    edges.forEach((edge) => {
+      const [a, b] = (edge.dataset.dnaEdge || "").split("|");
+      if (a && b) add(a, b);
+    });
+
+    const bfs = (start: string, maxDepth: number) => {
+      const dist = new Map<string, number>([[start, 0]]);
+      const queue: string[] = [start];
+      while (queue.length) {
+        const cur = queue.shift()!;
+        const d = dist.get(cur)!;
+        if (d >= maxDepth) continue;
+        for (const next of adjacency.get(cur) || []) {
+          if (!dist.has(next)) {
+            dist.set(next, d + 1);
+            queue.push(next);
+          }
+        }
+      }
+      return dist;
+    };
+
+    const nodeById = new Map<string, HTMLElement>();
+    nodes.forEach((el) => {
+      const id = el.dataset.dnaNode || "";
+      if (id && !nodeById.has(id)) nodeById.set(id, el);
+    });
+
+    let selected: string | null = null;
+
+    const render = () => {
+      const dist = selected ? bfs(selected, 2) : new Map<string, number>();
+      const active = new Set(dist.keys());
+
+      nodes.forEach((el) => {
+        const id = el.dataset.dnaNode || "";
+        const isSelected = id === selected;
+        const isRelated = active.has(id) && !isSelected;
+        el.classList.toggle("is-selected", isSelected);
+        el.classList.toggle("is-related", isRelated);
+        el.classList.toggle("is-dim", !!selected && !active.has(id));
+        el.setAttribute("aria-pressed", isSelected ? "true" : "false");
+      });
+
+      edges.forEach((edge) => {
+        const [a, b] = (edge.dataset.dnaEdge || "").split("|");
+        const lit = !!selected && active.has(a) && active.has(b) && ((dist.get(a) || 9) <= 1 || (dist.get(b) || 9) <= 1);
+        edge.classList.toggle("is-active", lit);
+        edge.classList.toggle("is-dim", !!selected && !lit);
+      });
+
+      clearBtn?.setAttribute("aria-pressed", selected ? "true" : "false");
+
+      if (linksEl) linksEl.replaceChildren();
+      if (!selected) {
+        if (codeEl) codeEl.textContent = "DNA / READY";
+        if (titleEl) titleEl.textContent = "SELECT A NODE TO TRACE ITS ENGINEERING PATH";
+        if (bodyEl) bodyEl.textContent = `${nodes.length / 2} NODES · ${edges.length} ORTHOGONAL LINKS · DISCIPLINES → CORE TECH → PROJECTS`;
+        return;
+      }
+
+      const el = nodeById.get(selected);
+      if (!el) return;
+      const label = el.dataset.dnaLabel || selected;
+      const role = el.dataset.dnaRole || "";
+
+      const relatedProjects = Array.from(active)
+        .map((id) => nodeById.get(id))
+        .filter((n): n is HTMLElement => !!n && n.dataset.column === "2")
+        .sort((a, b) => Number(a.dataset.column) - Number(b.dataset.column) || (a.dataset.dnaLabel || "").localeCompare(b.dataset.dnaLabel || ""));
+      const relatedTech = Array.from(active)
+        .map((id) => nodeById.get(id))
+        .filter((n): n is HTMLElement => !!n && n.dataset.column === "1");
+      const relatedDisciplines = Array.from(active)
+        .map((id) => nodeById.get(id))
+        .filter((n): n is HTMLElement => !!n && n.dataset.column === "0");
+
+      if (codeEl) codeEl.textContent = `DNA / ${label.toUpperCase()}`;
+      if (titleEl) titleEl.textContent = label;
+      if (bodyEl) {
+        const parts = [
+          role,
+          relatedDisciplines.length ? `DISCIPLINES: ${relatedDisciplines.map((n) => n.dataset.dnaLabel).join(" · ")}` : "",
+          relatedTech.length ? `TECH: ${relatedTech.map((n) => n.dataset.dnaLabel).join(" · ")}` : "",
+          relatedProjects.length ? `CONNECTED PROJECTS: ${relatedProjects.map((n) => n.dataset.dnaLabel).join(" · ")}` : "",
+        ].filter(Boolean);
+        bodyEl.textContent = parts.join(" // ");
+      }
+
+      if (linksEl) {
+        const targets = new Set<string>(["#work", "#bench"]);
+        const xrays = new Set<string>();
+        relatedProjects.forEach((p) => {
+          if (p.dataset.dnaTarget) targets.add(p.dataset.dnaTarget);
+          if (p.dataset.dnaXray) xrays.add(p.dataset.dnaXray);
+        });
+
+        const addLink = (text: string, onClick: () => void) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "dna-readout-link label";
+          btn.textContent = text;
+          btn.addEventListener("click", onClick);
+          linksEl.appendChild(btn);
+        };
+
+        targets.forEach((target) => {
+          addLink(`[ JUMP ${target.toUpperCase()} ↗ ]`, () => {
+            const dest = document.querySelector(target);
+            dest?.scrollIntoView({
+              behavior: document.documentElement.getAttribute("data-motion") === "off" ? "auto" : "smooth",
+              block: "start",
+            });
+          });
+        });
+        xrays.forEach((xray) => {
+          addLink(`[ OPEN X-RAY: ${xray.toUpperCase()} ↗ ]`, () => {
+            document.dispatchEvent(new CustomEvent<string>("zruv:open-xray", { detail: xray }));
+          });
+        });
+      }
+    };
+
+    const select = (id: string) => {
+      selected = selected === id ? null : id;
+      render();
+    };
+
+    nodes.forEach((el) => {
+      el.addEventListener("click", () => select(el.dataset.dnaNode || ""));
+    });
+
+    clearBtn?.addEventListener("click", () => {
+      selected = null;
+      render();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && selected && !document.documentElement.hasAttribute("data-xray-active")) {
+        selected = null;
+        render();
+      }
+    });
+
+    render();
+  }
+</script>
+
+<style>
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 28px 24px;
+    border-bottom: var(--grid-line);
+  }
+
+  .section-index {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .section-header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .dna-desktop {
+    padding: 16px 24px 0;
+    border-bottom: var(--grid-line);
+    min-width: 0;
+    overflow-x: clip;
+  }
+
+  .dna-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 960 / 560;
+    border: var(--grid-line);
+    background: var(--bg);
+    min-width: 0;
+    overflow-x: clip;
+  }
+
+  .dna-col-heads {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
+
+  .dna-col-heads span {
+    position: absolute;
+    top: 2.4%;
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .dna-edges {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .dna-edge {
+    fill: none;
+    stroke: var(--border);
+    stroke-width: 1;
+    opacity: 0.45;
+    transition: stroke 120ms linear, opacity 120ms linear, stroke-width 120ms linear;
+  }
+
+  .dna-edge.is-active {
+    stroke: var(--accent);
+    stroke-width: 2;
+    opacity: 1;
+  }
+
+  .dna-edge.is-dim {
+    opacity: 0.12;
+  }
+
+  .dna-node {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    font-family: var(--font-mono);
+    font-size: clamp(0.5rem, 0.78vw, 0.66rem);
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: center;
+    line-height: 1.25;
+    overflow-wrap: anywhere;
+    min-width: 0;
+    transition: none;
+  }
+
+  .dna-node[data-column="0"] {
+    border-left: 2px solid var(--accent);
+  }
+
+  .dna-node[data-column="2"] {
+    border-right: 2px solid var(--accent);
+  }
+
+  .dna-node:hover,
+  .dna-node.is-selected {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+
+  .dna-node.is-related {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .dna-node.is-dim {
+    opacity: 0.28;
+    border-color: var(--muted);
+  }
+
+  html[data-motion="off"] .dna-node.is-dim {
+    opacity: 1 !important;
+  }
+
+  .dna-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 10px 24px;
+    border-bottom: var(--grid-line);
+    font-size: 0.62rem;
+    letter-spacing: 0.08em;
+  }
+
+  .dna-toolbar-hint {
+    color: var(--muted);
+  }
+
+  .dna-clear-btn {
+    padding: 6px 10px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.62rem;
+    font-weight: 700;
+    transition: none;
+  }
+
+  .dna-clear-btn:hover,
+  .dna-clear-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .dna-readout {
+    padding: 14px 24px;
+    border-bottom: var(--grid-line);
+    font-size: 0.64rem;
+    line-height: 1.7;
+  }
+
+  .dna-readout-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 16px;
+  }
+
+  .dna-readout-code {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .dna-readout-title {
+    font-weight: 700;
+    letter-spacing: 0.08em;
+  }
+
+  .dna-readout-body {
+    margin: 8px 0 0;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .dna-readout-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 10px;
+  }
+
+  .dna-readout-link {
+    padding: 6px 8px;
+    border: 1px solid var(--accent);
+    color: var(--accent);
+    font-size: 0.6rem;
+    letter-spacing: 0.04em;
+    transition: none;
+  }
+
+  .dna-readout-link:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .dna-mobile,
+  .dna-reading {
+    display: none;
+  }
+
+  .dna-mobile {
+    border-bottom: var(--grid-line);
+  }
+
+  .dna-mobile-group {
+    padding: 12px 16px;
+    border-bottom: var(--grid-line);
+  }
+
+  .dna-mobile-group:last-child {
+    border-bottom: 0;
+  }
+
+  .dna-mobile-title {
+    margin: 0 0 10px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .dna-mobile-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .dna-chip {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.6rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-align: left;
+    transition: none;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .dna-chip:hover,
+  .dna-chip.is-selected {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+
+  .dna-chip.is-related {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  .dna-chip.is-dim {
+    opacity: 0.32;
+  }
+
+  .dna-reading {
+    padding: 0;
+    overflow-x: clip;
+    border-bottom: var(--grid-line);
+  }
+
+  .dna-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.68rem;
+    line-height: 1.6;
+  }
+
+  .dna-table th,
+  .dna-table td {
+    padding: 10px 14px;
+    border-bottom: var(--grid-line);
+    border-right: var(--grid-line);
+    text-align: left;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+
+  .dna-table th:last-child,
+  .dna-table td:last-child {
+    border-right: 0;
+  }
+
+  .dna-table thead th {
+    color: var(--accent);
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+  }
+
+  .dna-table tbody th {
+    color: var(--fg);
+    font-weight: 700;
+  }
+
+  /* Adaptive intent sync */
+  html[data-intent="embedded"] .dna-node[data-intent-mark="embedded"],
+  html[data-intent="design"] .dna-node[data-intent-mark="design"],
+  html[data-intent="rf"] .dna-node[data-intent-mark="rf"],
+  html[data-intent="embedded"] .dna-chip[data-intent-mark="embedded"],
+  html[data-intent="design"] .dna-chip[data-intent-mark="design"],
+  html[data-intent="rf"] .dna-chip[data-intent-mark="rf"] {
+    outline: 2px solid var(--accent);
+    outline-offset: -2px;
+  }
+
+  html[data-contrast="high"] .dna-node,
+  html[data-contrast="high"] .dna-chip,
+  html[data-contrast="high"] .dna-clear-btn,
+  html[data-contrast="high"] .dna-readout-link {
+    border-width: 2px;
+  }
+
+  /* Reading mode + no-JS: semantic table only */
+  html[data-reading="on"] .dna-desktop,
+  html[data-reading="on"] .dna-mobile,
+  html[data-reading="on"] .dna-toolbar,
+  html[data-reading="on"] .dna-readout,
+  html:not(.js-motion) .dna-desktop,
+  html:not(.js-motion) .dna-mobile,
+  html:not(.js-motion) .dna-toolbar,
+  html:not(.js-motion) .dna-readout {
+    display: none !important;
+  }
+
+  html[data-reading="on"] .dna-reading,
+  html:not(.js-motion) .dna-reading {
+    display: block !important;
+  }
+
+  @media (max-width: 767px) {
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px 16px;
+    }
+    .section-header-right {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .dna-desktop {
+      display: none;
+    }
+    .dna-mobile {
+      display: block;
+    }
+    .dna-toolbar {
+      padding: 10px 16px;
+    }
+    .dna-readout {
+      padding: 14px 16px;
+    }
+    .dna-table th,
+    .dna-table td {
+      padding: 8px 10px;
+    }
+  }
+
+  @media (max-width: 420px) {
+    .dna-table thead {
+      display: none;
+    }
+    .dna-table tr {
+      display: block;
+      border-bottom: var(--grid-line);
+    }
+    .dna-table th,
+    .dna-table td {
+      display: block;
+      border-right: 0;
+      border-bottom: var(--grid-line);
+      padding: 6px 12px;
+    }
+    .dna-table td:last-child {
+      border-bottom: 0;
+    }
+  }
+</style>

@@ -1,0 +1,953 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+
+  --color-paper: #F4F4F0;
+  --color-ink: #0D0D0D;
+  --color-signal: #FF4500;
+  --color-grid: #0D0D0D;
+  --color-muted: #5C5C59;
+
+  --radius-none: 0px;
+  --radius-sm: 0px;
+  --radius-md: 0px;
+  --radius-lg: 0px;
+  --radius-xl: 0px;
+  --radius-2xl: 0px;
+  --radius-3xl: 0px;
+  --radius-full: 0px;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  4-theme engine — data-theme on <html>                                      */
+/* -------------------------------------------------------------------------- */
+:root,
+html[data-theme="light"] {
+  --bg: #F4F4F0;
+  --fg: #0D0D0D;
+  --accent: #FF4500;
+  --on-accent: #F4F4F0;
+  --border: #0D0D0D;
+  --muted: #5C5C59;
+  --inv-bg: #0D0D0D;
+  --inv-fg: #F4F4F0;
+  --inv-muted: #A8A8A3;
+  --inv-border: #4A4A46;
+  --grid-rgb: 13, 13, 13;
+  --grid-alpha: 0.10;
+  --grid-size: 32px;
+  --grid-line: 1px solid var(--border);
+  --grid-line-style: solid;
+  --status: #1DB954;
+  --surface: #F4F4F0;
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
+  --bg: #0A0A0A;
+  --fg: #EDEDED;
+  --accent: #FF4500;
+  --on-accent: #F4F4F0;
+  --border: #5C5C5C;
+  --muted: #9A9A95;
+  --inv-bg: #EDEDED;
+  --inv-fg: #0A0A0A;
+  --inv-muted: #4B4B47;
+  --inv-border: #8A8A86;
+  --grid-rgb: 237, 237, 237;
+  --grid-alpha: 0.08;
+  --grid-size: 32px;
+  --grid-line: 1px solid var(--border);
+  --grid-line-style: solid;
+  --status: #1DB954;
+  --surface: #0A0A0A;
+  color-scheme: dark;
+}
+
+html[data-theme="blueprint"] {
+  --bg: #0B2545;
+  --fg: #E8F1F2;
+  --accent: #38BDF8;
+  --on-accent: #0B2545;
+  --border: #9EC6E3;
+  --muted: #A6C6DC;
+  --inv-bg: #163A63;
+  --inv-fg: #E8F1F2;
+  --inv-muted: #B7D4E8;
+  --inv-border: #9EC6E3;
+  --grid-rgb: 232, 241, 242;
+  --grid-alpha: 0.20;
+  --grid-size: 40px;
+  --grid-line: 1px dashed var(--border);
+  --grid-line-style: dashed;
+  --status: #38BDF8;
+  --surface: #0B2545;
+  color-scheme: dark;
+}
+
+html[data-theme="terminal"] {
+  --bg: #050705;
+  --fg: #00FF66;
+  --accent: #00FF66;
+  --on-accent: #050705;
+  --border: #0D8A3F;
+  --muted: #0D8A3F;
+  --inv-bg: #00FF66;
+  --inv-fg: #050705;
+  --inv-muted: #0B5C2C;
+  --inv-border: #050705;
+  --grid-rgb: 0, 255, 102;
+  --grid-alpha: 0.10;
+  --grid-size: 32px;
+  --grid-line: 1px solid var(--border);
+  --grid-line-style: solid;
+  --status: #00FF66;
+  --surface: #050705;
+  color-scheme: dark;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Hard resets / brutalist constraints                                       */
+/* -------------------------------------------------------------------------- */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+html {
+  background-color: var(--bg);
+  color: var(--fg);
+  font-family: var(--font-display);
+  line-height: 1.2;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  overflow-x: clip;
+  max-width: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--fg);
+  /* Engineering grid on every theme */
+  background-image:
+    linear-gradient(to right, rgba(var(--grid-rgb), var(--grid-alpha)) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(var(--grid-rgb), var(--grid-alpha)) 1px, transparent 1px);
+  background-size: var(--grid-size) var(--grid-size);
+  transition: background-color 180ms linear, color 180ms linear;
+  overflow-x: clip;
+}
+
+body.cmd-open {
+  overflow: hidden;
+}
+
+/* Terminal scanline overlay */
+html[data-theme="terminal"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 900;
+  pointer-events: none;
+  background-image: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 255, 102, 0.045) 0px,
+    rgba(0, 255, 102, 0.045) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+}
+
+/* Theme transition flicker (CRT/scan flash) */
+.theme-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  pointer-events: none;
+  background: var(--accent);
+  opacity: 0;
+}
+
+.theme-flash.is-flashing {
+  animation: theme-flash 150ms steps(4, end) 1;
+}
+
+@keyframes theme-flash {
+  0% { opacity: 0.42; }
+  25% { opacity: 0.04; }
+  50% { opacity: 0.28; }
+  75% { opacity: 0.06; }
+  100% { opacity: 0; }
+}
+
+/* Blinking block cursor on headings / active elements in terminal mode */
+html[data-theme="terminal"] h1::after,
+html[data-theme="terminal"] h2::after,
+html[data-theme="terminal"] .cmd-item.is-active .cmd-item-label::after,
+html[data-theme="terminal"] .theme-cursor::after {
+  content: "_";
+  color: var(--accent);
+  font-family: var(--font-mono);
+  font-weight: 400;
+  margin-left: 0.12em;
+  animation: cursor-blink 1s steps(2, start) infinite;
+}
+
+@keyframes cursor-blink {
+  to { visibility: hidden; }
+}
+
+img,
+svg,
+video {
+  display: block;
+  max-width: 100%;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: none;
+  padding: 0;
+  margin: 0;
+  appearance: none;
+}
+
+button {
+  cursor: pointer;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--bg);
+}
+
+/* Crisp keyboard focus across every interactive surface and theme */
+:where(a, button, summary, input, textarea, select, [tabindex], [role="option"]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Typography primitives & theme-specific font treatments                    */
+/* -------------------------------------------------------------------------- */
+.font-display {
+  font-family: var(--font-display);
+}
+
+.font-mono {
+  font-family: var(--font-mono);
+}
+
+html[data-theme="blueprint"] body,
+html[data-theme="terminal"] body {
+  font-family: var(--font-mono);
+  letter-spacing: 0.01em;
+}
+
+html[data-theme="blueprint"] h1,
+html[data-theme="blueprint"] h2,
+html[data-theme="blueprint"] h3,
+html[data-theme="blueprint"] h4,
+html[data-theme="blueprint"] .font-display,
+html[data-theme="terminal"] h1,
+html[data-theme="terminal"] h2,
+html[data-theme="terminal"] h3,
+html[data-theme="terminal"] h4,
+html[data-theme="terminal"] .font-display {
+  font-family: var(--font-mono);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+html[data-theme="blueprint"] [class*="border"] {
+  border-style: dashed !important;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Grid / border helpers                                                     */
+/* -------------------------------------------------------------------------- */
+.border-grid {
+  border: var(--grid-line);
+}
+
+.border-grid-t {
+  border-top: var(--grid-line);
+}
+
+.border-grid-b {
+  border-bottom: var(--grid-line);
+}
+
+.border-grid-l {
+  border-left: var(--grid-line);
+}
+
+.border-grid-r {
+  border-right: var(--grid-line);
+}
+
+.text-signal {
+  color: var(--accent);
+}
+
+.bg-paper {
+  background-color: var(--bg);
+}
+
+.bg-ink {
+  background-color: var(--fg);
+}
+
+.text-ink {
+  color: var(--fg);
+}
+
+.text-paper {
+  color: var(--bg);
+}
+
+/* Structural container for the exposed grid layout */
+.site-frame {
+  width: 100%;
+  max-width: 1600px;
+  margin: 0 auto;
+  border-left: var(--grid-line);
+  border-right: var(--grid-line);
+  min-height: 100vh;
+  background-color: var(--bg);
+  overflow-x: clip;
+}
+
+@media (max-width: 1600px) {
+  .site-frame {
+    border-left: 0;
+    border-right: 0;
+  }
+}
+
+/* Accessible skip link — hidden until keyboard focus */
+.skip-link {
+  position: fixed;
+  left: 16px;
+  top: -120px;
+  z-index: 10000;
+  padding: 12px 16px;
+  background: var(--bg);
+  color: var(--fg);
+  border: 2px solid var(--accent);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-decoration: none;
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  top: 16px;
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Brutalist monochrome no-JS notice */
+.noscript-banner {
+  position: relative;
+  z-index: 10001;
+  padding: 12px 20px;
+  background: #000000;
+  color: #FFFFFF;
+  border-bottom: 2px solid #FFFFFF;
+  font-size: 0.68rem;
+  line-height: 1.6;
+  letter-spacing: 0.06em;
+}
+
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+hr {
+  border: 0;
+  border-top: var(--grid-line);
+  margin: 0;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Bidirectional motion variables + compositor-only choreography             */
+/* -------------------------------------------------------------------------- */
+:root {
+  --scroll-y: 0px;
+  --scroll-p: 0;
+  --scroll-vel: 0;
+  --marquee-speed: 1;
+  --scroll-progress: 0%;
+  --sec-p: 0;
+  --sec-enter: 1;
+  --sec-offset: 0;
+  --curtain-dim: 0;
+  --scan-p: 0;
+  --sec-slide: 36px;
+  --card-slide: 14px;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --sec-slide: 12px;
+    --card-slide: 6px;
+  }
+}
+
+.scramble-active {
+  color: var(--accent);
+}
+
+.scroll-progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: var(--scroll-progress, 0%);
+  height: 2px;
+  background: var(--accent);
+  z-index: 800;
+  pointer-events: none;
+}
+
+/* Exposed 1px top rule draws left-to-right with --sec-enter */
+[data-scroll-section] {
+  position: relative;
+  overflow-x: clip;
+}
+
+[data-scroll-section]::before {
+  content: "";
+  position: absolute;
+  top: -1px;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--accent);
+  transform-origin: left center;
+  transform: scaleX(var(--sec-enter, 1));
+  z-index: 6;
+  pointer-events: none;
+}
+
+/* Alternating title counter-slide, index counter-parallax, wireframe labels */
+[data-scroll-section][data-slide="left"] {
+  --slide-sign: 1;
+}
+
+[data-scroll-section][data-slide="right"] {
+  --slide-sign: -1;
+}
+
+.section-header {
+  position: relative;
+  overflow-x: clip;
+}
+
+.section-header-left,
+.section-header-right {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+}
+
+.section-title {
+  position: relative;
+  z-index: 2;
+}
+
+.section-index,
+.contact-index,
+.hero-index {
+  position: relative;
+  z-index: 2;
+  display: inline-block;
+}
+
+[data-wire-label] {
+  position: absolute;
+  right: 16px;
+  bottom: -0.28em;
+  font-family: var(--font-mono);
+  font-size: clamp(3.5rem, 12vw, 10rem);
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 1;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--border);
+  opacity: 0.12;
+  white-space: nowrap;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+}
+
+/* JS-active kinetic transforms only — no-JS / FX OFF stay crisp and static */
+html.js-motion .section-title {
+  transform: translate3d(
+    calc(var(--sec-offset, 0) * var(--slide-sign, 1) * var(--sec-slide)),
+    0,
+    0
+  );
+  will-change: transform;
+}
+
+html.js-motion .section-index,
+html.js-motion .contact-index,
+html.js-motion .hero-index {
+  transform: translate3d(0, calc(var(--sec-offset, 0) * -18px), 0);
+}
+
+html.js-motion [data-wire-label] {
+  transform: translate3d(
+    calc(var(--sec-offset, 0) * var(--slide-sign, 1) * -32px),
+    0,
+    0
+  );
+}
+
+/* Desktop brutalist curtain / slab reveal */
+@media (min-width: 1024px) {
+  [data-curtain] {
+    position: relative;
+    z-index: 2;
+    background: var(--bg);
+  }
+
+  html.js-motion [data-curtain] {
+    transform: translate3d(
+      0,
+      calc((1 - var(--sec-enter, 1)) * 44px),
+      0
+    );
+    will-change: transform;
+  }
+
+  html.js-motion [data-curtain-target] {
+    transform: translate3d(0, calc(var(--curtain-dim, 0) * 16px), 0);
+    opacity: calc(1 - var(--curtain-dim, 0) * 0.22);
+    will-change: transform, opacity;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Low-Power / Complete Motion Kill Switch                                   */
+/* -------------------------------------------------------------------------- */
+html[data-motion="off"] {
+  scroll-behavior: auto !important;
+}
+
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+  transform: none !important;
+  opacity: 1 !important;
+  clip-path: none !important;
+}
+
+html[data-motion="off"] [data-wire-label] {
+  opacity: 0.12 !important;
+}
+
+html[data-motion="off"] .about-wireframe {
+  opacity: 0.28 !important;
+}
+
+html[data-motion="off"] #zruv-crosshair,
+html[data-motion="off"] .theme-flash {
+  display: none !important;
+}
+
+html[data-motion="off"][data-theme="terminal"] body::after {
+  display: none !important;
+}
+
+html[data-motion="off"] .vernier-rail {
+  top: calc(50% - 128px) !important;
+}
+
+/* Keep the static scroll-to-top visibility affordance under FX OFF */
+html[data-motion="off"] .scroll-to-top:not(.is-visible) {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+html[data-motion="off"] .scroll-to-top.is-visible {
+  opacity: 1 !important;
+  transform: none !important;
+}
+
+html[data-motion="off"] .theme-flash.is-flashing {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .theme-flash.is-flashing {
+    animation: none;
+  }
+  html[data-theme="terminal"] h1::after,
+  html[data-theme="terminal"] h2::after,
+  html[data-theme="terminal"] .cmd-item.is-active .cmd-item-label::after,
+  html[data-theme="terminal"] .theme-cursor::after {
+    animation: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  ZRUV-001 // System identity & 5-zone architecture                          */
+/* -------------------------------------------------------------------------- */
+.system-index {
+  background: var(--bg);
+  border-bottom: var(--grid-line);
+}
+
+.system-id-row {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: nowrap;
+  gap: 16px;
+  padding: 8px 20px;
+  border-bottom: var(--grid-line);
+  font-size: 0.64rem;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.system-id-code {
+  color: var(--accent);
+  font-weight: 700;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.system-id-rev {
+  color: var(--muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  flex-shrink: 0;
+}
+
+.header-top-left .intent-pill {
+  padding: 2px 6px;
+  font-size: 0.6rem;
+}
+
+.zone-divider {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 10px 24px;
+  background: var(--inv-bg);
+  color: var(--inv-fg);
+  border-top: 2px solid var(--accent);
+  border-bottom: var(--grid-line);
+}
+
+.zone-divider-num {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.zone-divider-title {
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.zone-divider-map {
+  color: var(--inv-muted);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 720px) {
+  .system-id-row,
+  .zone-divider {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  .system-id-rev {
+    display: none;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Adaptive intent pill + subtle reversible highlights                        */
+/* -------------------------------------------------------------------------- */
+.intent-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border: 1px solid var(--accent);
+  font-size: 0.64rem;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+html[data-intent="default"] .intent-pill {
+  display: none;
+}
+
+.intent-pill-view {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.intent-reset {
+  padding: 2px 6px;
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.06em;
+  color: var(--fg);
+  text-transform: uppercase;
+}
+
+.intent-reset:hover {
+  background: var(--accent);
+  color: var(--on-accent);
+  border-color: var(--accent);
+}
+
+.intent-priority {
+  display: none;
+  color: var(--accent);
+  font-weight: 700;
+}
+
+/* embedded: foreground architecture specs + AEROSENSE bench badge */
+html[data-intent="embedded"] .work-card[data-intent="embedded"] {
+  border-left: 2px solid var(--accent);
+}
+
+html[data-intent="embedded"] .work-card[data-intent="embedded"] .work-details-label {
+  border-left: 2px solid var(--accent);
+  padding-left: 8px;
+}
+
+html[data-intent="embedded"] .matrix-cell[data-group="C"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+html[data-intent="embedded"] [data-intent-badge="embedded"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  border: 2px solid var(--accent);
+  font-weight: 700;
+}
+
+/* design: highlight UI system tags, layout rationale + DESIGN & INTERFACES box */
+html[data-intent="design"] .matrix-cell[data-group="D"],
+html[data-intent="design"] .matrix-item-text[data-intent-mark="design"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+html[data-intent="design"] .work-stack-tag[data-intent-mark="design"] {
+  background: var(--accent);
+  color: var(--on-accent);
+  font-weight: 700;
+}
+
+html[data-intent="design"] .about-paragraph[data-intent-mark="design"] {
+  border-left: 2px solid var(--accent);
+  padding-left: 12px;
+}
+
+/* rf: crisp accent frame + priority indicator on Signal Lab and RF entries */
+html[data-intent="rf"] #signal,
+html[data-intent="rf"] .matrix-cell[data-group="B"],
+html[data-intent="rf"] .work-card[data-intent="rf"],
+html[data-intent="rf"] .log-entry[data-log-cat="rf"],
+html[data-intent="rf"] .bench-card[data-bench-card="L1"] {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+html[data-intent="rf"] .intent-priority {
+  display: inline-block;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  High-Contrast Mode (WCAG AAA pure black / white + bold amber focus)        */
+/* -------------------------------------------------------------------------- */
+html[data-contrast="high"],
+html[data-contrast="high"] body {
+  --bg: #000000;
+  --fg: #FFFFFF;
+  --accent: #FFCC00;
+  --on-accent: #000000;
+  --border: #FFFFFF;
+  --muted: #FFFFFF;
+  --inv-bg: #FFFFFF;
+  --inv-fg: #000000;
+  --inv-muted: #000000;
+  --inv-border: #000000;
+  --status: #FFCC00;
+  --surface: #000000;
+  --grid-rgb: 0, 0, 0;
+  --grid-alpha: 0;
+  --grid-line: 2px solid #FFFFFF;
+  --grid-line-style: solid;
+  background-image: none;
+  color-scheme: dark;
+}
+
+html[data-contrast="high"] :where(a, button, summary, input, textarea, select, [tabindex], [role="option"]):focus-visible {
+  outline: 3px solid #FFCC00;
+  outline-offset: 2px;
+}
+
+html[data-contrast="high"] :is(.fx-toggle, .a11y-trigger, .cmd-toggle, .intent-pill, .intent-reset, .scroll-to-top, .cmd-item, .console-chip, .signal-btn, .bench-btn, .log-tab, .theme-btn, .work-xray-btn, .xray-ctrl, .xray-tab, .xray-node, .xray-callout, .xray-close-btn) {
+  border-width: 2px;
+}
+
+html[data-contrast="high"] .cmd-overlay {
+  background: #000000 !important;
+}
+
+html[data-contrast="high"][data-theme="terminal"] body::after {
+  display: none !important;
+}
+
+html[data-contrast="high"] .wire-label,
+html[data-contrast="high"] [data-wire-label],
+html[data-contrast="high"] .about-wireframe {
+  color: #FFFFFF;
+  -webkit-text-stroke: 1px #FFFFFF;
+  opacity: 0.35;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Simplified Reading Mode (static, single-column, 65–72ch measure)           */
+/* -------------------------------------------------------------------------- */
+html[data-reading="on"] body {
+  font-size: 1.06rem;
+  line-height: 1.7;
+  background-image: none;
+}
+
+html[data-reading="on"] .site-frame {
+  max-width: 900px;
+}
+
+html[data-reading="on"] :is(.ticker, .footer-wave, .kinetic-strip, .footer-ticker, .vernier-rail, #zruv-crosshair, .theme-flash, [data-wire-label], .about-wireframe, .hero-side, .log-spine, .log-node) {
+  display: none !important;
+}
+
+html[data-reading="on"] .hero {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+html[data-reading="on"] :is(.hero-meta, .hero-main, .hero-bottom) {
+  border-right: 0;
+}
+
+html[data-reading="on"][data-theme="terminal"] body::after {
+  display: none !important;
+}
+
+html[data-reading="on"] :is(
+  p, .log-detail, .log-title, .work-oneliner, .work-core, .about-body,
+  .about-lead, .about-paragraph, .bench-detail, .hero-subhead, .hero-title,
+  .contact-subtext, .exp-scope, .matrix-item, .console-line, .spec-value
+) {
+  max-width: 68ch;
+  margin-left: auto;
+  margin-right: auto;
+  line-height: 1.7;
+}
+
+html[data-reading="on"] :is(.work-grid, .bench-stack, .matrix-grid, .recognition-grid, .contact-links, .about-grid, .exp-row, .log-entry, .signal-controls, .bench-buttons, .xray-body, .xray-timeline) {
+  grid-template-columns: 1fr !important;
+}
+
+html[data-reading="on"] .xray-panel p {
+  max-width: none;
+  margin-left: 0;
+  margin-right: 0;
+}
+
+html[data-reading="on"] .exp-row {
+  display: flex;
+  flex-direction: column;
+}
+
+/* -------------------------------------------------------------------------- */
+/*  Graceful No-JS support — all content visible, transforms inert             */
+/* -------------------------------------------------------------------------- */
+html:not(.js-motion) :is(
+  .work-card,
+  .exp-period,
+  .exp-org,
+  .cad-cross,
+  .matrix-seg,
+  .bench-card,
+  .log-spine,
+  .recognition-cell,
+  .kinetic-text,
+  .hero-title
+) {
+  transform: none;
+  opacity: 1;
+  clip-path: none;
+}
+
+html:not(.js-motion) .console-window::after,
+html:not(.js-motion) .exp-row::after {
+  transform: none;
+}
+
+html:not(.js-motion) [data-wire-label],
+html:not(.js-motion) .about-wireframe {
+  display: none;
+}

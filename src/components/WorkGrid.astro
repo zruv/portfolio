@@ -1,0 +1,529 @@
+---
+const projects = [
+  {
+    index: "01",
+    name: "ASCEND",
+    xray: "ascend",
+    intent: "embedded",
+    tag: "[AUTONOMY / IRoC-U 2026]",
+    oneLiner: "GPS-denied autonomous quadcopter engineered for the IRoC-U 2026 robotics challenge (Team Drone Sentience, ID-10570).",
+    core: "Integrated an NVIDIA Jetson Orin Nano Super with a Pixhawk 2.4.8 (ArduPilot) flight controller, MTF-01 optical flow, and a global-shutter-configured SJCAM SJ4000 for visual-inertial odometry (VIO). Implemented SIFT/Siamese feature matching and ArUco-guided autonomous charging.",
+    stack: ["ArduPilot", "MAVLink", "ROS 2", "Computer Vision", "Power & Avionics"],
+    links: [
+      { label: "[ SOURCE CODE ↗ ]", href: "https://github.com/zruv" },
+      { label: "[ ARCHITECTURE ↗ ]", href: "https://github.com/zruv" },
+    ],
+  },
+  {
+    index: "02",
+    name: "DIY 2.5D LiDAR Mapper",
+    xray: "lidar",
+    intent: "embedded",
+    tag: "[HARDWARE / ROBOTICS]",
+    oneLiner: "Custom electromechanical 3D point-cloud reconstruction rig built from scratch.",
+    core: "Paired an RPLIDAR C1 with a NEMA17 stepper motor, DRV8825 driver, and ESP32 controller to sweep vertical planes. Streamed synchronized scan data into ROS 2 and Open3D for real-time 2.5D/3D spatial mapping.",
+    stack: ["ESP32", "Stepper Control", "ROS 2", "Open3D", "KiCad"],
+    links: [
+      { label: "[ GITHUB: zruv/diy-2.5-lidar ↗ ]", href: "https://github.com/zruv/diy-2.5-lidar" },
+    ],
+  },
+  {
+    index: "03",
+    name: "Smart Waste Sorting Bin",
+    intent: "",
+    tag: "[IoT / EDGE AI]",
+    oneLiner: "Automated vision-based classification system pairing low-power mesh networking with a live web dashboard.",
+    core: "Built around ESP32, ESP32-CAM, and HC-SR04 ultrasonic sensing using ESP-NOW and MQTT telemetry. Integrated the Gemini API for classification logic, surfaced through a clean React/Next.js monitoring interface.",
+    stack: ["ESP32-CAM", "ESP-NOW", "MQTT", "Next.js", "UI Design"],
+    links: [],
+  },
+  {
+    index: "04",
+    name: "Edge Vision AI",
+    intent: "",
+    tag: "[EMBEDDED ML / UI]",
+    oneLiner: "Real-time edge object detection pipeline wrapped in a minimal live telemetry dashboard.",
+    core: "Deployed quantized EfficientDet-Lite4 models for low-latency inference and designed a clutter-free web dashboard for live stream monitoring and diagnostics.",
+    stack: ["EfficientDet-Lite4", "Edge Inference", "Web UI"],
+    links: [],
+  },
+  {
+    index: "05",
+    name: "RF & Hardware Security Prototypes",
+    intent: "rf",
+    tag: "[R&D / LAB]",
+    oneLiner: "Low-level protocol debugging and hardware interface tools.",
+    core: "Engineered an ESP32-based Bus Pirate debugging interface for inspecting SPI/I2C/UART buses and an ESP32-S3 HID keystroke injector for hardware security research and red-teaming exercises.",
+    stack: ["Bare-Metal C", "I2C / SPI / UART", "ESP32-S3"],
+    links: [],
+  },
+];
+---
+
+<section
+  class="work section"
+  id="work"
+  aria-labelledby="work-heading"
+  data-scroll-section
+  data-slide="right"
+  data-curtain
+>
+  <div class="section-header" data-reveal>
+    <div class="section-header-left">
+      <p class="section-index label">02 / SELECTED WORKS</p>
+      <h2 class="section-title" id="work-heading">PROJECT ARCHIVE</h2>
+      <span class="wire-label" data-wire-label aria-hidden="true">ARCHIVE</span>
+    </div>
+    <div class="section-header-right label">
+      <span class="section-count">[05 ENTRIES]</span>
+      <span class="section-note">CLICK TO EXPAND SPECS</span>
+    </div>
+  </div>
+
+  <div class="work-grid">
+    {projects.map((project) => (
+      <details
+        class="work-card"
+        id={`project-${project.index}`}
+        data-reveal
+        data-intent={project.intent || undefined}
+        data-intent-trigger={project.intent || undefined}
+      >
+        <summary class="work-summary">
+          <div class="work-summary-top">
+            <div class="work-id">
+              <span class="work-index label">{project.index}</span>
+              <span class="work-tag label">{project.tag}</span>
+            </div>
+            <span class="work-toggle label" aria-hidden="true">
+              <span class="work-toggle-closed">[+]</span>
+              <span class="work-toggle-open">[-]</span>
+            </span>
+          </div>
+
+          <div class="work-summary-main">
+            <h3 class="work-name" data-scramble-hover data-scramble-text={project.name}>{project.name}</h3>
+            <p class="work-oneliner">{project.oneLiner}</p>
+          </div>
+
+          <div class="work-stack" aria-label="Stack">
+            {project.stack.map((item) => {
+              const isDesignTag = item === "UI Design" || item === "Web UI";
+              const isEmbeddedTag = item === "Zephyr RTOS" || item === "ESP-NOW";
+              const intent = isDesignTag ? "design" : isEmbeddedTag ? "embedded" : undefined;
+              const Tag = intent ? "button" : "span";
+              return (
+                <Tag
+                  type={intent ? "button" : undefined}
+                  class="work-stack-tag"
+                  data-intent-mark={isDesignTag ? "design" : undefined}
+                  data-intent-trigger={intent}
+                >{item}</Tag>
+              );
+            })}
+          </div>
+        </summary>
+
+        <div class="work-details">
+          <div class="work-details-inner">
+            <p class="work-details-label label">CORE EC &amp; SYSTEMS</p>
+            <p class="work-core">{project.core}</p>
+            {(project.xray || project.links.length > 0) && (
+              <div class="work-links">
+                {project.xray && (
+                  <button
+                    class="work-xray-btn label"
+                    type="button"
+                    data-xray-open={project.xray}
+                    aria-pressed="false"
+                    aria-haspopup="dialog"
+                    aria-controls={`xray-modal-${project.xray}`}
+                    aria-label={`Open ${project.name} project X-Ray engineering breakdown`}
+                  >[ OPEN X-RAY ↗ ]</button>
+                )}
+                {project.links.map((link) => (
+                  <a class="work-link label" href={link.href} target={link.href.startsWith("http") ? "_blank" : undefined} rel={link.href.startsWith("http") ? "noopener noreferrer" : undefined}>
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </details>
+    ))}
+  </div>
+</section>
+
+<style>
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 28px 24px;
+    border-bottom: var(--grid-line);
+  }
+
+  .section-index {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .section-header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .work-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+    /* expose grid lines via borders on cards */
+  }
+
+  .work-card {
+    border-bottom: var(--grid-line);
+    border-right: var(--grid-line);
+    background: var(--bg);
+    min-width: 0;
+    position: relative;
+    overflow: visible;
+    height: auto;
+    align-self: stretch;
+    transition: background-color 120ms linear, color 120ms linear;
+  }
+
+  .work-card:nth-child(odd) {
+    transform: translate3d(
+      calc((1 - var(--sec-enter, 1)) * var(--card-slide) * -1),
+      0,
+      0
+    );
+  }
+
+  .work-card:nth-child(even) {
+    transform: translate3d(
+      calc((1 - var(--sec-enter, 1)) * var(--card-slide)),
+      0,
+      0
+    );
+  }
+
+  /* right column: remove right border */
+  .work-card:nth-child(2n) {
+    border-right: 0;
+  }
+  /* last row handling for 5 items: 5th is left column, last row */
+  .work-card:last-child {
+    border-bottom: 0;
+  }
+
+  .work-card[open] {
+    align-self: stretch;
+    height: auto;
+  }
+  /* if 5th is alone on last row in 2-col, keep its right border? no - it should span naturally */
+  .work-card:nth-child(5) {
+    grid-column: span 1;
+  }
+
+  .work-summary {
+    list-style: none;
+    cursor: pointer;
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    min-height: 280px;
+    height: auto;
+    position: relative;
+  }
+
+  .work-summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .work-summary-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+  }
+
+  .work-id {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 10px 14px;
+  }
+
+  .work-index {
+    font-size: 0.8rem;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+  }
+
+  .work-tag {
+    font-size: 0.66rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  .work-toggle {
+    font-size: 0.8rem;
+    color: var(--muted);
+    flex-shrink: 0;
+    line-height: 1;
+  }
+
+  .work-toggle-open {
+    display: none;
+  }
+
+  .work-card[open] .work-toggle-open {
+    display: inline;
+  }
+  .work-card[open] .work-toggle-closed {
+    display: none;
+  }
+
+  .work-summary-main {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-top: auto;
+    margin-bottom: auto;
+    padding: 10px 0;
+  }
+
+  .work-name {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.5rem, 2.8vw, 2.4rem);
+    line-height: 1;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+    font-weight: 700;
+    max-width: 14ch;
+    overflow-wrap: break-word;
+    word-break: break-word;
+  }
+
+  .work-oneliner {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.7;
+    color: var(--muted);
+    max-width: 46ch;
+  }
+
+  .work-stack {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: auto;
+  }
+
+  .work-stack-tag {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 8px;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    line-height: 1.2;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg);
+    background: transparent;
+  }
+
+  .work-card[data-intent="embedded"][open] .work-details-label {
+    border-left: 2px solid var(--accent);
+    padding-left: 8px;
+  }
+
+  .work-stack-tag[data-intent-trigger] {
+    cursor: pointer;
+  }
+
+  .work-stack-tag[data-intent-trigger]:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+
+  /* Hover: instant color inversion on the summary area */
+  .work-summary:hover {
+    background: var(--inv-bg);
+    color: var(--inv-fg);
+  }
+
+  .work-summary:hover .work-index {
+    color: var(--accent);
+  }
+
+  .work-summary:hover .work-tag,
+  .work-summary:hover .work-oneliner,
+  .work-summary:hover .work-toggle {
+    color: var(--inv-muted);
+  }
+
+  .work-summary:hover .work-name {
+    color: var(--inv-fg);
+  }
+
+  .work-summary:hover .work-stack-tag {
+    border-color: var(--inv-border);
+    color: var(--inv-fg);
+  }
+
+  /* When open, keep summary inverted to show active state */
+  .work-card[open] .work-summary {
+    background: var(--inv-bg);
+    color: var(--inv-fg);
+    border-bottom: var(--grid-line);
+  }
+
+  .work-card[open] .work-index {
+    color: var(--accent);
+  }
+  .work-card[open] .work-tag,
+  .work-card[open] .work-oneliner,
+  .work-card[open] .work-toggle {
+    color: var(--inv-muted);
+  }
+  .work-card[open] .work-name {
+    color: var(--inv-fg);
+  }
+  .work-card[open] .work-stack-tag {
+    border-color: var(--inv-border);
+    color: var(--inv-fg);
+  }
+
+  .work-details {
+    background: var(--bg);
+    color: var(--fg);
+    height: auto;
+    overflow: visible;
+    position: relative;
+  }
+
+  .work-details-inner {
+    padding: 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .work-details-label {
+    margin: 0;
+    font-size: 0.68rem;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+  }
+
+  .work-core {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.8;
+    color: var(--fg);
+    max-width: 72ch;
+  }
+
+  .work-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 20px;
+    padding-top: 8px;
+  }
+
+  .work-link {
+    display: inline-flex;
+    align-items: center;
+    padding: 10px 0;
+    font-size: 0.7rem;
+    color: var(--fg);
+    border-bottom: 1px solid transparent;
+    transition: color 120ms linear, border-color 120ms linear, background-color 120ms linear;
+  }
+
+  .work-link:hover {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+
+  .work-xray-btn {
+    display: inline-flex;
+    align-items: center;
+    padding: 8px 12px;
+    border: 1px solid var(--accent);
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: var(--accent);
+    transition: none;
+  }
+
+  .work-xray-btn:hover,
+  .work-xray-btn[aria-pressed="true"] {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  :global(html:not(.js-motion)) .work-xray-btn {
+    display: none;
+  }
+
+  @media (max-width: 980px) {
+    .work-grid {
+      grid-template-columns: 1fr;
+    }
+    .work-card {
+      border-right: 0;
+    }
+    .work-card:last-child {
+      border-bottom: 0;
+    }
+    .work-name {
+      max-width: none;
+    }
+  }
+
+  @media (max-width: 720px) {
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px 16px;
+    }
+    .section-header-right {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .work-summary {
+      padding: 20px 16px;
+      min-height: 240px;
+    }
+    .work-details-inner {
+      padding: 20px 16px;
+    }
+  }
+</style>

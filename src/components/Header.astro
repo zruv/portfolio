@@ -1,0 +1,568 @@
+---
+const navLinks = [
+  { label: "WORK", href: "#work", zone: "02" },
+  { label: "LAB", href: "#debug", zone: "03" },
+  { label: "BENCH", href: "#bench", zone: "04" },
+  { label: "ABOUT", href: "#about", zone: "01" },
+  { label: "CONTACT ↗", href: "#contact", zone: "05" },
+];
+
+const themes = [
+  { id: "light", label: "LIGHT" },
+  { id: "dark", label: "DARK" },
+  { id: "blueprint", label: "BLUEPRINT" },
+  { id: "terminal", label: "TERM" },
+];
+---
+
+<header class="site-header" id="site-header">
+  <div class="header-top label">
+    <div class="header-top-left">
+      <span class="status" aria-label="Status: available, New Delhi, India">
+        <span class="status-bracket" aria-hidden="true">[</span><span class="status-dot" aria-hidden="true"></span><span class="status-text">NEW DELHI, IN</span><span class="status-bracket" aria-hidden="true">]</span>
+      </span>
+      <span class="top-sep" aria-hidden="true">·</span>
+      <span class="clock-wrap">
+        <span class="clock-label">IST</span>
+        <time id="ist-clock" class="clock" datetime="" aria-label="Current time in New Delhi, IST">--:--:--</time>
+      </span>
+      <span class="top-sep" aria-hidden="true">·</span>
+      <span class="telemetry-item" id="telemetry-depth">Y:0000px</span>
+      <span class="top-sep" aria-hidden="true">·</span>
+      <span class="telemetry-item" id="telemetry-uptime">UP:00:00s</span>
+      <span class="intent-pill label" id="intent-pill" aria-live="polite">
+        <span class="intent-pill-view">[ VIEW: <span id="intent-active-label">DEFAULT</span> ]</span>
+        <button class="intent-reset" type="button" data-intent-reset>[ RESET VIEW ]</button>
+      </span>
+    </div>
+    <div class="header-top-right">
+      <button
+        class="fx-toggle label"
+        type="button"
+        data-fx-toggle
+        data-fx-btn="on"
+        aria-pressed="true"
+        title="Toggle animations / low-power mode"
+      >
+        [ FX: <span id="fx-active-label">ON</span> ]
+      </button>
+      <details class="a11y-drawer" data-a11y-drawer>
+        <summary class="a11y-trigger label" aria-label="Accessibility options">[ A11Y ]</summary>
+        <div class="a11y-panel label" role="group" aria-label="Accessibility and reading mode">
+          <p class="a11y-panel-title">ACCESSIBILITY / ZRUV-001</p>
+          <button
+            class="a11y-opt"
+            type="button"
+            data-contrast-btn
+            aria-pressed="false"
+          >
+            [ HC: <span id="hc-active-label">OFF</span> ]
+          </button>
+          <button
+            class="a11y-opt"
+            type="button"
+            data-reading-btn
+            aria-pressed="false"
+          >
+            [ READ: <span id="read-active-label">OFF</span> ]
+          </button>
+          <span class="a11y-panel-hint">[ESC TO CLOSE]</span>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <div class="header-main">
+    <a class="brand" href="#top" aria-label="ZRUV.DEV home">
+      <span class="brand-mark" aria-hidden="true">■</span>
+      <span class="brand-name">ZRUV.DEV</span>
+    </a>
+
+    <div class="theme-selector label" role="group" aria-label="Theme selector">
+      <span class="theme-selector-prefix" aria-hidden="true">[</span>
+      {themes.map((theme, i) => (
+        <Fragment>
+          {i > 0 && <span class="theme-sep" aria-hidden="true">|</span>}
+          <button
+            class="theme-btn"
+            type="button"
+            data-theme-btn={theme.id}
+            aria-pressed={theme.id === "light" ? "true" : "false"}
+            title={`Switch to ${theme.id} theme`}
+          >
+            {theme.label}
+          </button>
+        </Fragment>
+      ))}
+      <span class="theme-selector-prefix" aria-hidden="true">]</span>
+    </div>
+
+    <nav class="nav" aria-label="Primary">
+      {navLinks.map((link) => (
+        <a
+          class="nav-link label"
+          href={link.href}
+          data-nav-link={link.href}
+          data-zone-link={link.zone}
+          aria-current={link.zone === "01" ? "location" : undefined}
+        >
+          {link.label}
+        </a>
+      ))}
+      <button class="nav-link nav-cmd label" type="button" data-cmd-open aria-label="Open command bar">
+        [ ⌘K ]
+      </button>
+    </nav>
+
+    <details class="mobile-menu" data-mobile-menu>
+      <summary class="mobile-menu-trigger label" aria-label="Open navigation menu">[ MENU ]</summary>
+      <div class="mobile-menu-panel label" role="group" aria-label="Mobile navigation and themes">
+        <div class="mobile-menu-links">
+          {navLinks.map((link) => (
+            <a
+              class="mobile-menu-link"
+              href={link.href}
+              data-nav-link={link.href}
+              data-zone-link={link.zone}
+              aria-current={link.zone === "01" ? "location" : undefined}
+            >
+              {link.label}
+            </a>
+          ))}
+        </div>
+        <div class="mobile-menu-themes" role="group" aria-label="Theme selector">
+          {themes.map((theme) => (
+            <button
+              class="theme-btn"
+              type="button"
+              data-theme-btn={theme.id}
+              aria-pressed={theme.id === "light" ? "true" : "false"}
+              title={`Switch to ${theme.id} theme`}
+            >
+              {theme.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </details>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 500;
+    background: var(--bg);
+    border-bottom: var(--grid-line);
+    transition: background-color 180ms linear, color 180ms linear;
+  }
+
+  /* Top telemetry strip — one crisp horizontal line on desktop */
+  .header-top {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 20px;
+    min-height: 34px;
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+  }
+
+  .header-top-left,
+  .header-top-right {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+    white-space: nowrap;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .status-bracket {
+    color: var(--muted);
+  }
+
+  .status-dot {
+    width: 7px;
+    height: 7px;
+    background: var(--status);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+
+  .top-sep {
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .clock-wrap,
+  .telemetry-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    flex-shrink: 0;
+    color: var(--muted);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+
+  .clock-label {
+    color: var(--muted);
+  }
+
+  .clock {
+    color: var(--fg);
+    font-variant-numeric: tabular-nums;
+    min-width: 8ch;
+    display: inline-block;
+  }
+
+  .fx-toggle,
+  .a11y-trigger {
+    padding: 4px 7px;
+    border: 1px solid var(--border);
+    font-size: 11px;
+    line-height: 1;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: none;
+    list-style: none;
+  }
+
+  .a11y-trigger::-webkit-details-marker {
+    display: none;
+  }
+
+  .fx-toggle:hover,
+  .a11y-trigger:hover,
+  .a11y-drawer[open] .a11y-trigger {
+    background: var(--inv-bg);
+    color: var(--inv-fg);
+  }
+
+  .fx-toggle.is-active {
+    color: var(--accent);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .fx-toggle.is-active:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .a11y-drawer {
+    position: static;
+  }
+
+  .a11y-panel {
+    position: absolute;
+    right: 12px;
+    top: 100%;
+    z-index: 600;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+    width: min(280px, calc(100% - 24px));
+    padding: 14px;
+    background: var(--bg);
+    color: var(--fg);
+    border: 2px solid var(--border);
+  }
+
+  .a11y-panel-title {
+    margin: 0 0 4px;
+    font-size: 0.62rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: var(--accent);
+  }
+
+  .a11y-opt {
+    padding: 8px 10px;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    text-align: left;
+    color: var(--fg);
+    transition: none;
+  }
+
+  .a11y-opt:hover {
+    background: var(--inv-bg);
+    color: var(--inv-fg);
+  }
+
+  .a11y-opt.is-active {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .a11y-panel-hint {
+    font-size: 0.58rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+  }
+
+  /* Main nav — strictly one row on desktop */
+  .header-main {
+    display: grid;
+    grid-template-columns: minmax(0, auto) minmax(0, auto) minmax(0, 1fr);
+    align-items: stretch;
+    min-height: 54px;
+    max-width: 100%;
+  }
+
+  .brand {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    gap: 12px;
+    padding: 0 20px;
+    border-right: var(--grid-line);
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+
+  .brand-mark {
+    color: var(--accent);
+    font-size: 0.85rem;
+    line-height: 1;
+    transform: translateY(-1px);
+  }
+
+  .brand:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .brand:hover .brand-mark {
+    color: var(--accent);
+  }
+
+  .theme-selector {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding: 0 12px;
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    color: var(--muted);
+    flex-shrink: 0;
+  }
+
+  .theme-btn {
+    padding: 6px 6px;
+    font-family: var(--font-mono);
+    font-size: 0.64rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    transition: none;
+    white-space: nowrap;
+  }
+
+  .theme-btn:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .theme-btn.is-active {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .theme-btn.is-active:hover {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .theme-sep,
+  .theme-selector-prefix {
+    color: var(--muted);
+    user-select: none;
+  }
+
+  .nav {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    align-items: stretch;
+    justify-content: flex-end;
+    margin-left: auto;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .nav-link {
+    display: inline-flex;
+    min-width: 0;
+    align-items: center;
+    justify-content: center;
+    padding: 0 14px;
+    border-left: var(--grid-line);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: none;
+  }
+
+  .nav-link:hover,
+  .nav-link[aria-current="location"] {
+    background: var(--fg);
+    color: var(--bg);
+  }
+
+  .nav-cmd {
+    color: var(--accent);
+    font-family: var(--font-mono);
+  }
+
+  .nav-cmd:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+
+  .mobile-menu {
+    display: none;
+  }
+
+  /* Mobile — ZRUV.DEV · [ ⌘K ] · [ MENU ] */
+  @media (max-width: 900px) {
+    .header-top {
+      gap: 10px;
+      padding: 8px 16px;
+    }
+    .clock-wrap,
+    .telemetry-item,
+    .top-sep,
+    .intent-pill {
+      display: none;
+    }
+    .header-main {
+      display: flex;
+      align-items: stretch;
+      min-height: 52px;
+    }
+    .brand {
+      flex: 1 1 auto;
+      padding: 0 16px;
+      min-height: 52px;
+    }
+    .theme-selector {
+      display: none;
+    }
+    .nav {
+      flex: 0 0 auto;
+      margin-left: 0;
+    }
+    .nav-link {
+      display: none;
+    }
+    .nav .nav-cmd {
+      display: inline-flex;
+      min-height: 52px;
+      padding: 0 14px;
+      border-left: var(--grid-line);
+    }
+    .mobile-menu {
+      display: block;
+      position: static;
+      flex: 0 0 auto;
+    }
+    .mobile-menu-trigger {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 52px;
+      padding: 0 14px;
+      border-left: var(--grid-line);
+      color: var(--fg);
+      font-size: 0.66rem;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+      cursor: pointer;
+      list-style: none;
+    }
+    .mobile-menu-trigger::-webkit-details-marker {
+      display: none;
+    }
+    .mobile-menu-trigger:hover,
+    .mobile-menu[open] .mobile-menu-trigger {
+      background: var(--fg);
+      color: var(--bg);
+    }
+    .mobile-menu-panel {
+      position: absolute;
+      right: 0;
+      top: 100%;
+      z-index: 600;
+      width: min(280px, calc(100% - 32px));
+      background: var(--bg);
+      color: var(--fg);
+      border: 2px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    .mobile-menu-links {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+    .mobile-menu-link {
+      display: flex;
+      align-items: center;
+      padding: 12px 14px;
+      border-bottom: var(--grid-line);
+      font-size: 0.68rem;
+      letter-spacing: 0.08em;
+      white-space: nowrap;
+    }
+    .mobile-menu-link:hover,
+    .mobile-menu-link[aria-current="location"] {
+      background: var(--fg);
+      color: var(--bg);
+    }
+    .mobile-menu-themes {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 2px;
+      padding: 8px 10px;
+      font-size: 0.62rem;
+    }
+    .a11y-panel {
+      left: 16px;
+      right: 16px;
+      width: auto;
+    }
+  }
+</style>

@@ -1,0 +1,22 @@
+---
+interface Props {
+  zone: string;
+  title: string;
+  map: string;
+}
+
+const { zone, title, map } = Astro.props;
+---
+
+<div
+  class="zone-divider label"
+  id={`zone-${zone}`}
+  role="region"
+  aria-label={`Zone ${zone}: ${title}`}
+>
+  <span class="zone-divider-left">
+    <span class="zone-divider-num">{zone} /</span>
+    <span class="zone-divider-title">{title}</span>
+  </span>
+  <span class="zone-divider-map">{map}</span>
+</div>

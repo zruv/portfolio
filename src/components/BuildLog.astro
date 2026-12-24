@@ -1,0 +1,359 @@
+---
+const tabs = [
+  { id: "all", label: "[ALL]", intent: undefined },
+  { id: "rtos", label: "[RTOS/EMBEDDED]", intent: "embedded" },
+  { id: "robotics", label: "[ROBOTICS]", intent: "embedded" },
+  { id: "rf", label: "[RF/SECURITY]", intent: "rf" },
+  { id: "web", label: "[WEB/DESIGN]", intent: "design" },
+];
+
+const entries = [
+  {
+    date: "2026.12",
+    cat: "rtos",
+    catLabel: "RTOS/EMBEDDED",
+    title: "Zephyr RTOS Intermediate Course",
+    detail: "Completed Zephyr RTOS Intermediate Course: mutexes, semaphores, Twister unit tests.",
+  },
+  {
+    date: "2026.06",
+    cat: "rf",
+    catLabel: "RF/SECURITY",
+    title: "UAV / C-UAS / RF Research",
+    detail: "Research Intern — UAV / C-UAS / RF Systems: autonomous Unmanned Aerial Vehicles, Counter-UAS architectures, passive radar systems, and hybrid drone design.",
+  },
+  {
+    date: "2026",
+    cat: "robotics",
+    catLabel: "ROBOTICS",
+    title: "ASCEND / IRoC-U 2026",
+    detail: "Integrated NVIDIA Jetson Orin Nano Super, Pixhawk 2.4.8 (ArduPilot), MTF-01 optical flow, and SJCAM SJ4000 for visual-inertial odometry; SIFT/Siamese feature matching and ArUco-guided autonomous charging (Team Drone Sentience, ID-10570).",
+  },
+  {
+    date: "2026",
+    cat: "robotics",
+    catLabel: "ROBOTICS",
+    title: "DIY 2.5D LiDAR Mapper",
+    detail: "Paired RPLIDAR C1 with NEMA17 stepper, DRV8825 driver, and ESP32 controller; streamed synchronized scan data into ROS 2 and Open3D for real-time 2.5D/3D mapping.",
+  },
+  {
+    date: "2026",
+    cat: "web",
+    catLabel: "WEB/DESIGN",
+    title: "Smart Waste Sorting Bin",
+    detail: "ESP32, ESP32-CAM, and HC-SR04 ultrasonic sensing with ESP-NOW and MQTT telemetry; Gemini API classification logic surfaced through a React/Next.js monitoring interface.",
+  },
+  {
+    date: "2026",
+    cat: "web",
+    catLabel: "WEB/DESIGN",
+    title: "Edge Vision AI Dashboard",
+    detail: "Deployed quantized EfficientDet-Lite4 models for low-latency inference and designed a clutter-free web dashboard for live stream monitoring and diagnostics.",
+  },
+  {
+    date: "2026",
+    cat: "rf",
+    catLabel: "RF/SECURITY",
+    title: "RF & Hardware Security Prototypes",
+    detail: "Engineered an ESP32-based Bus Pirate debugging interface for SPI/I2C/UART buses and an ESP32-S3 HID keystroke injector for hardware security research.",
+  },
+  {
+    date: "2026",
+    cat: "rtos",
+    catLabel: "RTOS/EMBEDDED",
+    title: "Core EC & Bare-Metal Toolchain",
+    detail: "PCB Design (KiCad), Analog & Digital Circuit Design, ADC Interfacing, LTspice & T-Spice, Verilog & VHDL, Verilator, bare-metal C/C++, and register-level I2C / SPI / UART.",
+  },
+  {
+    date: "2026",
+    cat: "web",
+    catLabel: "WEB/DESIGN",
+    title: "Minimal Interface Systems",
+    detail: "UI/UX prototyping (Figma), minimal design systems, visual layouts, motion graphics (After Effects, FFmpeg), and web frontends.",
+  },
+];
+---
+
+<section
+  class="buildlog section"
+  id="log"
+  aria-labelledby="log-heading"
+  data-scroll-section
+  data-slide="left"
+>
+  <div class="section-header">
+    <div class="section-header-left">
+      <p class="section-index label">07 / LAB NOTES</p>
+      <h2 class="section-title" id="log-heading">BUILD LOG</h2>
+      <span class="wire-label" data-wire-label aria-hidden="true">LOG</span>
+    </div>
+    <div class="section-header-right label">
+      <span class="section-count" id="log-count">[09 ENTRIES]</span>
+      <span class="section-note">CHRONOLOGICAL / FILTERABLE</span>
+    </div>
+  </div>
+
+  <div class="log-tabs label" role="tablist" aria-label="Filter build log">
+    {tabs.map((tab) => (
+      <button
+        class="log-tab"
+        type="button"
+        role="tab"
+        data-log-tab={tab.id}
+        data-intent-trigger={tab.intent}
+        aria-selected={tab.id === "all" ? "true" : "false"}
+        aria-current={tab.id === "all" ? "true" : undefined}
+      >
+        {tab.label}
+      </button>
+    ))}
+  </div>
+
+  <ol class="log-list" id="log-list">
+    <span class="log-spine" aria-hidden="true"></span>
+    {entries.map((entry) => (
+      <li class="log-entry" data-log-cat={entry.cat} data-log-node data-reveal>
+        <span class="log-node" aria-hidden="true">■</span>
+        <div class="log-date label">{entry.date}</div>
+        <div class="log-cat label">[{entry.catLabel}]</div>
+        <div class="log-body">
+          <h3 class="log-title">{entry.title}</h3>
+          <p class="log-detail">{entry.detail}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<script>
+  const tabs = Array.from(document.querySelectorAll<HTMLElement>("[data-log-tab]"));
+  const entries = Array.from(document.querySelectorAll<HTMLElement>("[data-log-cat]"));
+  const count = document.getElementById("log-count");
+
+  const applyFilter = (filter: string) => {
+    let visible = 0;
+    entries.forEach((entry) => {
+      const show = filter === "all" || entry.dataset.logCat === filter;
+      entry.style.display = show ? "" : "none";
+      if (show) visible += 1;
+    });
+    tabs.forEach((tab) => {
+      const active = tab.dataset.logTab === filter;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+      if (active) tab.setAttribute("aria-current", "true");
+      else tab.removeAttribute("aria-current");
+    });
+    if (count) count.textContent = `[${String(visible).padStart(2, "0")} ENTRIES]`;
+  };
+
+  tabs.forEach((tab) => {
+    tab.addEventListener("click", () => {
+      applyFilter(tab.dataset.logTab || "all");
+    });
+  });
+
+  applyFilter("all");
+</script>
+
+<style>
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    padding: 28px 24px;
+    border-bottom: var(--grid-line);
+  }
+
+  .section-index {
+    margin: 0 0 10px;
+    color: var(--accent);
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+  }
+
+  .section-title {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(1.8rem, 4.5vw, 3.5rem);
+    line-height: 0.95;
+    letter-spacing: -0.03em;
+    text-transform: uppercase;
+    font-weight: 700;
+  }
+
+  .section-header-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    font-size: 0.68rem;
+    color: var(--muted);
+    text-align: right;
+  }
+
+  .section-count {
+    color: var(--accent);
+  }
+
+  .log-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    border-bottom: var(--grid-line);
+  }
+
+  .log-tab {
+    padding: 14px 18px;
+    border-right: var(--grid-line);
+    font-family: var(--font-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    transition: none;
+  }
+
+  .log-tab:last-child {
+    border-right: 0;
+  }
+
+  .log-tab:hover,
+  .log-tab.is-active {
+    background: var(--inv-bg);
+    color: var(--inv-fg);
+  }
+
+  .log-tab.is-active {
+    color: var(--accent);
+    font-weight: 700;
+  }
+
+  .log-list {
+    position: relative;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 24px;
+  }
+
+  .log-spine {
+    position: absolute;
+    left: 6px;
+    top: 0;
+    bottom: 0;
+    width: 1px;
+    background: var(--accent);
+    transform-origin: top center;
+    transform: scaleY(var(--sec-p, 0));
+    pointer-events: none;
+  }
+
+  .log-entry {
+    position: relative;
+    display: grid;
+    grid-template-columns: 120px 180px minmax(0, 1fr);
+    border-bottom: var(--grid-line);
+    min-width: 0;
+  }
+
+  .log-node {
+    position: absolute;
+    left: -22px;
+    top: 18px;
+    font-size: 0.55rem;
+    line-height: 1;
+    color: var(--muted);
+    pointer-events: none;
+  }
+
+  .log-entry.is-active .log-node {
+    color: var(--accent);
+  }
+
+  .log-entry:last-child {
+    border-bottom: 0;
+  }
+
+  .log-date,
+  .log-cat {
+    padding: 18px 20px;
+    border-right: var(--grid-line);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+
+  .log-date {
+    color: var(--accent);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .log-cat {
+    color: var(--muted);
+  }
+
+  .log-body {
+    padding: 18px 24px;
+    min-width: 0;
+  }
+
+  .log-title {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 1.1rem;
+    line-height: 1.25;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: -0.01em;
+  }
+
+  .log-detail {
+    margin: 0;
+    font-size: 0.92rem;
+    line-height: 1.75;
+    color: var(--muted);
+    max-width: 78ch;
+    overflow-wrap: break-word;
+  }
+
+  @media (max-width: 1000px) {
+    .log-entry {
+      grid-template-columns: 110px minmax(0, 1fr);
+      grid-template-areas:
+        "date cat"
+        "body body";
+    }
+    .log-date {
+      grid-area: date;
+    }
+    .log-cat {
+      grid-area: cat;
+      border-right: 0;
+    }
+    .log-body {
+      grid-area: body;
+      border-top: var(--grid-line);
+    }
+  }
+
+  @media (max-width: 720px) {
+    .section-header {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 22px 16px;
+    }
+    .section-header-right {
+      align-items: flex-start;
+      text-align: left;
+    }
+    .log-tab {
+      padding: 12px 12px;
+      font-size: 0.6rem;
+    }
+    .log-date,
+    .log-cat,
+    .log-body {
+      padding: 14px 16px;
+    }
+  }
+</style>

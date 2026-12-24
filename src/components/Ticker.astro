@@ -1,0 +1,149 @@
+---
+/**
+ * Ticker items taken verbatim from CONTENT.md:
+ * PCB DESIGN (KICAD) // ZEPYHR RTOS // VERILOG & VHDL // RF & PASSIVE RADAR // ROS 2 HUMBLE // AUTONOMOUS UAVs // BARE-METAL C/C++ // FIGMA & UI SYSTEMS //
+ */
+const items = [
+  "PCB DESIGN (KICAD)",
+  "ZEPYHR RTOS",
+  "VERILOG & VHDL",
+  "RF & PASSIVE RADAR",
+  "ROS 2 HUMBLE",
+  "AUTONOMOUS UAVs",
+  "BARE-METAL C/C++",
+  "FIGMA & UI SYSTEMS",
+];
+---
+
+<div class="ticker" aria-label="Technical domains ticker">
+  <div class="ticker-label label" aria-hidden="true">
+    <span class="ticker-label-dot">●</span>
+    <span>CAPABILITIES</span>
+  </div>
+  <div class="ticker-viewport">
+    <div class="ticker-track" data-marquee>
+      <ul class="ticker-group" aria-label="PCB DESIGN (KICAD) // ZEPYHR RTOS // VERILOG & VHDL // RF & PASSIVE RADAR // ROS 2 HUMBLE // AUTONOMOUS UAVs // BARE-METAL C/C++ // FIGMA & UI SYSTEMS //">
+        {items.map((item) => (
+          <li class="ticker-item">
+            <span class="ticker-text">{item}</span>
+            <span class="ticker-sep" aria-hidden="true">//</span>
+          </li>
+        ))}
+      </ul>
+      <ul class="ticker-group" aria-hidden="true">
+        {items.map((item) => (
+          <li class="ticker-item">
+            <span class="ticker-text">{item}</span>
+            <span class="ticker-sep" aria-hidden="true">//</span>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<style>
+  .ticker {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: stretch;
+    border-bottom: var(--grid-line);
+    background: var(--bg);
+    min-height: 52px;
+    overflow: hidden;
+  }
+
+  .ticker-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 20px;
+    border-right: var(--grid-line);
+    background: var(--bg);
+    color: var(--fg);
+    font-size: 0.68rem;
+    letter-spacing: 0.1em;
+    white-space: nowrap;
+    z-index: 2;
+  }
+
+  .ticker-label-dot {
+    color: var(--accent);
+    font-size: 0.7rem;
+    line-height: 1;
+  }
+
+  .ticker-viewport {
+    overflow: hidden;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .ticker-track {
+    display: flex;
+    align-items: center;
+    width: max-content;
+    min-width: 100%;
+    will-change: transform;
+  }
+
+  .ticker-group {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    list-style: none;
+    margin: 0;
+    padding: 0 0 0 24px;
+    flex-shrink: 0;
+    min-width: max-content;
+  }
+
+  .ticker-item {
+    display: inline-flex;
+    align-items: center;
+    gap: 18px;
+    padding-right: 18px;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    line-height: 1;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--fg);
+  }
+
+  .ticker-text {
+    display: inline-block;
+  }
+
+  .ticker-sep {
+    color: var(--accent);
+    font-weight: 500;
+  }
+
+  @media (max-width: 720px) {
+    .ticker {
+      grid-template-columns: 1fr;
+      min-height: auto;
+    }
+    .ticker-label {
+      border-right: 0;
+      border-bottom: var(--grid-line);
+      padding: 10px 16px;
+      justify-content: flex-start;
+    }
+    .ticker-viewport {
+      min-height: 46px;
+    }
+    .ticker-group {
+      padding-left: 16px;
+    }
+    .ticker-item {
+      font-size: 0.68rem;
+      gap: 14px;
+      padding-right: 14px;
+    }
+  }
+
+</style>

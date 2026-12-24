@@ -1,0 +1,399 @@
+---
+import ProjectXRayPanel from "./ProjectXRayPanel.astro";
+import { XRAY_DATA, type XrayProject } from "../data/xray";
+
+interface Props {
+  project: XrayProject;
+  mode?: "inline" | "modal";
+}
+
+const { project, mode = "inline" } = Astro.props;
+const xray = XRAY_DATA[project];
+const isModal = mode === "modal";
+const headingId = `xray-heading-${project}`;
+const modalId = `xray-modal-${project}`;
+---
+
+{
+  isModal ? (
+    <div class="xray-modal" id={modalId} data-xray-modal={project} hidden>
+      <div class="xray-modal-overlay" data-xray-modal-close></div>
+      <div
+        class="xray-modal-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={`${modalId}-title`}
+        tabindex="-1"
+      >
+        <div class="xray-modal-bar label">
+          <span id={`${modalId}-title`}>[ PROJECT X-RAY / {xray.title} ]</span>
+          <button class="xray-close-btn label" type="button" data-xray-modal-close>
+            [ CLOSE / ESC ]
+          </button>
+        </div>
+        <div class="xray-modal-scroll">
+          <ProjectXRayPanel project={project} />
+        </div>
+      </div>
+    </div>
+  ) : (
+    <section
+      class="xray-inline"
+      id={`xray-${project}`}
+      aria-labelledby={headingId}
+      data-scroll-section
+    >
+      <div class="xray-inline-bar label">
+        <span class="xray-inline-code">{xray.code}</span>
+        <h3 class="xray-inline-title" id={headingId}>[ PROJECT X-RAY / {xray.title} ]</h3>
+        <span class="xray-inline-note">INTERACTIVE ENGINEERING BREAKDOWN</span>
+      </div>
+      <ProjectXRayPanel project={project} />
+    </section>
+  )
+}
+
+<script>
+  import { XRAY_DATA, type Rationale, type XrayProject } from "../data/xray";
+
+  let openModal: HTMLElement | null = null;
+  let lastFocus: HTMLElement | null = null;
+
+  const getProject = (panel: HTMLElement | null) => (panel?.dataset.xrayProject || "") as XrayProject;
+
+  function syncOpenTriggers(project: string, open: boolean) {
+    document.querySelectorAll<HTMLElement>(`[data-xray-open="${project}"]`).forEach((el) => {
+      el.setAttribute("aria-pressed", open ? "true" : "false");
+    });
+  }
+
+  function setRationale(panel: HTMLElement, key: string) {
+    const project = getProject(panel);
+    const dataset = XRAY_DATA[project];
+    if (!dataset) return;
+    const entry: Rationale = dataset.rationaleById[key] || dataset.defaultRationale;
+    const code = panel.querySelector<HTMLElement>("[data-xray-rationale-code]");
+    const title = panel.querySelector<HTMLElement>("[data-xray-rationale-title]");
+    const body = panel.querySelector<HTMLElement>("[data-xray-rationale-body]");
+    const constraint = panel.querySelector<HTMLElement>("[data-xray-rationale-constraint]");
+    if (code) code.textContent = entry.code;
+    if (title) title.textContent = entry.title;
+    if (body) body.textContent = entry.body;
+    if (constraint) constraint.textContent = entry.constraint;
+    panel.dataset.selected = key;
+
+    panel.querySelectorAll<HTMLElement>("[data-xray-layer-select]").forEach((el) => {
+      const active = el.dataset.xrayLayerSelect === key;
+      el.classList.toggle("is-active", active);
+      el.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    panel.querySelectorAll<HTMLElement>("[data-xray-block]").forEach((el) => {
+      const active = el.dataset.xrayBlock === key;
+      el.classList.toggle("is-active", active);
+      el.setAttribute("aria-pressed", active ? "true" : "false");
+    });
+    panel.querySelectorAll<HTMLElement>("[data-xray-plane]").forEach((el) => {
+      el.classList.toggle("is-active", el.dataset.xrayPlane === key);
+    });
+    panel.querySelectorAll<HTMLElement>("[data-from], [data-to]").forEach((el) => {
+      el.classList.toggle("is-linked", el.dataset.from === key || el.dataset.to === key);
+    });
+  }
+
+  function syncLayerVisibility(panel: HTMLElement) {
+    panel.querySelectorAll<HTMLElement>("[data-xray-layer-toggle]").forEach((btn) => {
+      const id = btn.dataset.xrayLayerToggle || "";
+      const visible = btn.getAttribute("aria-pressed") !== "false";
+      btn.classList.toggle("is-off", !visible);
+      const plane = panel.querySelector<HTMLElement>(`[data-xray-plane="${id}"]`);
+      const callout = panel.querySelector<HTMLElement>(`[data-xray-callout="${id}"]`);
+      const flat = panel.querySelector<HTMLElement>(`[data-xray-flat="${id}"]`);
+      if (plane) plane.hidden = !visible;
+      if (callout) callout.hidden = !visible;
+      if (flat) flat.hidden = !visible;
+    });
+  }
+
+  function setSubsystem(panel: HTMLElement, id: string) {
+    panel.querySelectorAll<HTMLElement>("[data-xray-tab]").forEach((tab) => {
+      const active = tab.dataset.xrayTab === id;
+      tab.classList.toggle("is-active", active);
+      tab.setAttribute("aria-selected", active ? "true" : "false");
+      tab.setAttribute("tabindex", active ? "0" : "-1");
+    });
+    panel.querySelectorAll<HTMLElement>("[data-xray-tabpanel]").forEach((pane) => {
+      pane.hidden = pane.dataset.xrayTabpanel !== id;
+    });
+    setRationale(panel, "default");
+  }
+
+  function openXrayModal(project: string, trigger?: HTMLElement | null) {
+    const modal = document.querySelector<HTMLElement>(`[data-xray-modal="${project}"]`);
+    if (!modal) {
+      if (project === "aerosense") {
+        const inline = document.getElementById("xray-aerosense");
+        inline?.scrollIntoView({
+          behavior: document.documentElement.getAttribute("data-motion") === "off" ? "auto" : "smooth",
+          block: "start",
+        });
+        inline?.setAttribute("tabindex", "-1");
+        inline?.focus({ preventScroll: true });
+      }
+      return;
+    }
+    if (openModal && openModal !== modal) closeXrayModal(false);
+    lastFocus = trigger || (document.activeElement as HTMLElement | null);
+    modal.hidden = false;
+    openModal = modal;
+    document.body.classList.add("xray-open");
+    document.documentElement.setAttribute("data-xray-active", project);
+    syncOpenTriggers(project, true);
+    modal.querySelector<HTMLElement>(".xray-close-btn")?.focus();
+  }
+
+  function closeXrayModal(restoreFocus = true) {
+    if (!openModal) return;
+    const modal = openModal;
+    const project = modal.dataset.xrayModal || "";
+    modal.hidden = true;
+    openModal = null;
+    document.body.classList.remove("xray-open");
+    document.documentElement.removeAttribute("data-xray-active");
+    syncOpenTriggers(project, false);
+    if (restoreFocus && lastFocus && typeof lastFocus.focus === "function") {
+      lastFocus.focus();
+    }
+    lastFocus = null;
+  }
+
+  document.querySelectorAll<HTMLElement>("[data-xray-open]").forEach((btn) => {
+    btn.addEventListener("click", () => openXrayModal(btn.dataset.xrayOpen || "", btn));
+  });
+
+  document.addEventListener("zruv:open-xray", (e) => {
+    const project = (e as CustomEvent<string>).detail;
+    if (project) openXrayModal(project);
+  });
+
+  document.querySelectorAll<HTMLElement>("[data-xray-modal]").forEach((modal) => {
+    modal.querySelectorAll<HTMLElement>("[data-xray-modal-close]").forEach((el) => {
+      el.addEventListener("click", () => closeXrayModal());
+    });
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (!openModal) return;
+    if (e.key === "Escape") {
+      e.preventDefault();
+      closeXrayModal();
+      return;
+    }
+    if (e.key === "Tab") {
+      const focusables = Array.from(
+        openModal.querySelectorAll<HTMLElement>(
+          "button:not([hidden]), [href], input, [tabindex]:not([tabindex='-1'])"
+        )
+      ).filter((el) => !el.closest("[hidden]") && el.offsetParent !== null);
+      if (focusables.length === 0) return;
+      const first = focusables[0];
+      const last = focusables[focusables.length - 1];
+      const active = document.activeElement;
+      if (e.shiftKey && active === first) {
+        e.preventDefault();
+        last.focus();
+      } else if (!e.shiftKey && active === last) {
+        e.preventDefault();
+        first.focus();
+      } else if (!openModal.contains(active)) {
+        e.preventDefault();
+        first.focus();
+      }
+    }
+  });
+
+  document.querySelectorAll<HTMLElement>(".xray-panel").forEach((panel) => {
+    setRationale(panel, "default");
+    syncLayerVisibility(panel);
+
+    panel.querySelectorAll<HTMLElement>("[data-xray-explode]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const exploded = panel.dataset.exploded !== "true";
+        panel.dataset.exploded = exploded ? "true" : "false";
+        btn.setAttribute("aria-pressed", exploded ? "true" : "false");
+        btn.textContent = exploded ? "[ COLLAPSE VIEW ]" : "[ EXPLODE VIEW ]";
+      });
+    });
+
+    panel.querySelectorAll<HTMLElement>("[data-xray-layer-toggle]").forEach((btn) => {
+      const key = btn.dataset.xrayLayerToggle || "default";
+      btn.addEventListener("click", () => {
+        const next = btn.getAttribute("aria-pressed") !== "true";
+        btn.setAttribute("aria-pressed", next ? "true" : "false");
+        syncLayerVisibility(panel);
+        setRationale(panel, key);
+      });
+      btn.addEventListener("pointerenter", () => setRationale(panel, key));
+    });
+
+    panel.querySelectorAll<HTMLElement>("[data-xray-layer-select]").forEach((el) => {
+      const key = el.dataset.xrayLayerSelect || "default";
+      el.addEventListener("click", () => setRationale(panel, key));
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          setRationale(panel, key);
+        }
+      });
+      el.addEventListener("pointerenter", () => setRationale(panel, key));
+      el.addEventListener("pointerleave", () => setRationale(panel, panel.dataset.selected || "default"));
+    });
+
+    panel.querySelectorAll<HTMLElement>("[data-xray-tab]").forEach((tab) => {
+      tab.addEventListener("click", () => setSubsystem(panel, tab.dataset.xrayTab || "stack"));
+      tab.addEventListener("keydown", (e) => {
+        const tabs = Array.from(panel.querySelectorAll<HTMLElement>("[data-xray-tab]"));
+        const idx = tabs.indexOf(tab);
+        if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
+          e.preventDefault();
+          const next = tabs[(idx + (e.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length];
+          setSubsystem(panel, next.dataset.xrayTab || "stack");
+          next.focus();
+        }
+      });
+    });
+
+    panel.querySelectorAll<HTMLElement>("[data-xray-block]").forEach((block) => {
+      block.addEventListener("click", () => setRationale(panel, block.dataset.xrayBlock || "default"));
+    });
+  });
+</script>
+
+<style>
+  :global(body.xray-open) {
+    overflow: hidden;
+  }
+
+  .xray-inline {
+    border-top: 2px solid var(--accent);
+    border-bottom: var(--grid-line);
+    background: var(--bg);
+    min-width: 0;
+    overflow-x: clip;
+  }
+
+  .xray-inline-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 8px 18px;
+    padding: 12px 24px;
+    border-bottom: var(--grid-line);
+    font-size: 0.66rem;
+    letter-spacing: 0.08em;
+  }
+
+  .xray-inline-code,
+  .xray-inline-title {
+    color: var(--accent);
+    font-weight: 700;
+    margin: 0;
+    font-size: inherit;
+    letter-spacing: inherit;
+    font-family: inherit;
+  }
+
+  .xray-inline-note {
+    color: var(--muted);
+    margin-left: auto;
+    font-size: 0.6rem;
+  }
+
+  .xray-modal {
+    position: fixed;
+    inset: 0;
+    z-index: 1100;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: 16px;
+    overflow: auto;
+  }
+
+  .xray-modal[hidden] {
+    display: none !important;
+  }
+
+  .xray-modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.72);
+  }
+
+  :global(html[data-contrast="high"]) .xray-modal-overlay {
+    background: #000000;
+  }
+
+  .xray-modal-dialog {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    border: var(--grid-line);
+    background: var(--bg);
+    color: var(--fg);
+    min-width: 0;
+    max-height: calc(100vh - 32px);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .xray-modal-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    padding: 12px 16px;
+    border-bottom: var(--grid-line);
+    color: var(--accent);
+    font-size: 0.68rem;
+    letter-spacing: 0.08em;
+  }
+
+  .xray-close-btn {
+    padding: 6px 10px;
+    border: 1px solid var(--border);
+    font-family: var(--font-mono);
+    font-size: 0.62rem;
+    color: var(--fg);
+  }
+
+  .xray-close-btn:hover {
+    background: var(--accent);
+    color: var(--on-accent);
+    border-color: var(--accent);
+  }
+
+  .xray-modal-scroll {
+    overflow: auto;
+    min-width: 0;
+  }
+
+  :global(html[data-contrast="high"]) .xray-close-btn {
+    border-width: 2px;
+  }
+
+  @media (max-width: 767px) {
+    .xray-inline-bar {
+      padding: 12px 16px;
+    }
+    .xray-inline-note {
+      margin-left: 0;
+    }
+    .xray-modal {
+      padding: 8px;
+    }
+    .xray-modal-dialog {
+      max-height: calc(100vh - 16px);
+    }
+  }
+</style>

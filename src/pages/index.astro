@@ -1,0 +1,55 @@
+---
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Header from "../components/Header.astro";
+import SystemIndex from "../components/SystemIndex.astro";
+import ZoneDivider from "../components/ZoneDivider.astro";
+import Hero from "../components/Hero.astro";
+import Ticker from "../components/Ticker.astro";
+import WorkGrid from "../components/WorkGrid.astro";
+import ExperienceTable from "../components/ExperienceTable.astro";
+import TechMatrix from "../components/TechMatrix.astro";
+import SignalLab from "../components/SignalLab.astro";
+import ActiveBench from "../components/ActiveBench.astro";
+import ProjectXRay from "../components/ProjectXRay.astro";
+import BuildLog from "../components/BuildLog.astro";
+import DnaMap from "../components/DnaMap.astro";
+import DebugSim from "../components/DebugSim.astro";
+import LabNotebook from "../components/LabNotebook.astro";
+import Terminal from "../components/Terminal.astro";
+import Recognition from "../components/Recognition.astro";
+import About from "../components/About.astro";
+import Footer from "../components/Footer.astro";
+---
+
+<BaseLayout>
+  <Header />
+  <SystemIndex />
+  <main id="main-content">
+    <ZoneDivider zone="01" title="THE INTERFACE" map="HERO · ABOUT · EXPERIENCE · TECHNICAL MATRIX" />
+    <Hero />
+    <Ticker />
+    <ExperienceTable />
+    <TechMatrix />
+    <About />
+
+    <ZoneDivider zone="02" title="ENGINEERING ARCHIVE" map="WORKGRID · DNA MAP · RECOGNITION" />
+    <WorkGrid />
+    <DnaMap />
+    <Recognition />
+
+    <ZoneDivider zone="03" title="THE LABORATORY" map="SIGNAL LAB · UART FAULT LAB" />
+    <SignalLab />
+    <DebugSim />
+
+    <ZoneDivider zone="04" title="THE WORKBENCH" map="ACTIVE BENCH · BUILD LOG · NOTEBOOK" />
+    <ActiveBench />
+    <BuildLog />
+    <LabNotebook />
+
+    <ZoneDivider zone="05" title="SYSTEM" map="TERMINAL · COMMAND BAR · CONTACT" />
+    <Terminal />
+  </main>
+  <ProjectXRay project="ascend" mode="modal" />
+  <ProjectXRay project="lidar" mode="modal" />
+  <Footer />
+</BaseLayout>
